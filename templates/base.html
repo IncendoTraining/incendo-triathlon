@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}INCENDO Training{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('main.index') }}">
+                <img src="{{ url_for('static', filename='img/incendo-logo-white.png') }}" alt="INCENDO Triathlon">
+            </a>
+            <nav class="main-nav">
+                {% if g.user %}
+                    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('main.plan_library') }}">Plans</a>
+                    <a href="{{ url_for('main.tips') }}">Tips</a>
+                    <a href="{{ url_for('main.ask_henri') }}">Ask Henri</a>
+                    {% if g.user['is_coach'] %}
+                        <a href="{{ url_for('main.coach_inbox') }}">Coach Inbox</a>
+                    {% endif %}
+                    <a href="{{ url_for('auth.logout') }}">Log out</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Log in</a>
+                    <a class="cta" href="{{ url_for('auth.signup') }}">Start free</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; {{ now_year }} INCENDO Triathlon. Ignite your journey.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Welcome back, {{ g.user['name'] }}</h1>
+</section>
+
+<section>
+    <div class="section-head">
+        <h2>Your plans</h2>
+        <a href="{{ url_for('main.plan_library') }}">Browse plan library &rarr;</a>
+    </div>
+    {% if my_plans %}
+        <div class="card-grid">
+        {% for plan in my_plans %}
+            <a class="plan-card" href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}">
+                <h3>{{ plan['title'] }}</h3>
+                <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['discipline'] }}</p>
+                {% set pct = (plan['completed_workouts'] / plan['total_workouts'] * 100) if plan['total_workouts'] else 0 %}
+                <div class="progress-bar"><div class="progress-fill" style="width: {{ pct|round(0, 'floor') }}%"></div></div>
+                <p class="muted small">{{ plan['completed_workouts'] }} / {{ plan['total_workouts'] }} workouts complete</p>
+            </a>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">You haven't added any plans yet. <a href="{{ url_for('main.plan_library') }}">Browse the library</a>.</p>
+    {% endif %}
+</section>
+
+<section>
+    <div class="section-head">
+        <h2>Latest tips</h2>
+        <a href="{{ url_for('main.tips') }}">All tips &rarr;</a>
+    </div>
+    {% if recent_tips %}
+        <div class="card-grid">
+        {% for tip in recent_tips %}
+            <div class="tip-card">
+                <span class="tag">{{ tip['category'] }}</span>
+                <h3>{{ tip['title'] }}</h3>
+                <p>{{ tip['body'][:140] }}{% if tip['body']|length > 140 %}&hellip;{% endif %}</p>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">No tips posted yet.</p>
+    {% endif %}
+</section>
+
+<section>
+    <div class="section-head">
+        <h2>Ask Henri</h2>
+        <a href="{{ url_for('main.ask_henri') }}">Go to Q&amp;A &rarr;</a>
+    </div>
+    {% if my_questions %}
+        <ul class="qa-list">
+        {% for q in my_questions %}
+            <li>
+                <p class="qa-question">{{ q['question_text'] }}</p>
+                {% if q['answer_body'] %}
+                    <p class="qa-answer"><strong>Henri:</strong> {{ q['answer_body'] }}</p>
+                {% else %}
+                    <p class="muted small">Awaiting Henri's reply&hellip;</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">You haven't asked Henri anything yet. <a href="{{ url_for('main.ask_henri') }}">Ask your first question</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

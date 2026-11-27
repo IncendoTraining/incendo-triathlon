@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}INCENDO Training — Ironman Coaching{% endblock %}
+{% block content %}
+<section class="hero">
+    <img src="{{ url_for('static', filename='img/incendo-flame-on-dark.png') }}" alt="" style="height:90px;margin-bottom:20px;">
+    <h1>Ignite your journey.</h1>
+    <p class="hero-sub">
+        INCENDO Triathlon is the simple way to prepare for your race — a free 4-week
+        starter plan, a full library of structured plans, honest training advice, and
+        direct access to ask Henri anything.
+    </p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Create your free account</a>
+        <a class="btn btn-ghost" style="border-color:#fff;color:#fff;" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+</section>
+
+<section class="feature-grid">
+    <div class="feature-card">
+        <h3>Free 4-week starter plan</h3>
+        <p>Every account gets instant access to a structured 4-week plan — no credit card, no catch.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Training plan library</h3>
+        <p>Add full Ironman plans to your profile and track every swim, bike, run, and rest day.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Ask Henri anything</h3>
+        <p>Direct access to your coach. Send a question, get a real answer.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Progress you can see</h3>
+        <p>Check off workouts as you complete them and watch your progress build week by week.</p>
+    </div>
+</section>
+{% endblock %}

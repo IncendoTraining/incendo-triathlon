@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Training Plans — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Training plan library</h1>
+    <p class="muted">Add a plan to your profile to start tracking it on your dashboard.</p>
+</section>
+
+<div class="card-grid">
+{% for plan in plans %}
+    <div class="plan-card">
+        {% if plan['is_starter_plan'] %}<span class="tag tag-accent">Free starter plan</span>{% endif %}
+        <h3>{{ plan['title'] }}</h3>
+        <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['level'] or plan['discipline'] }}</p>
+        <p>{{ plan['description'] }}</p>
+        <div class="card-actions">
+            <a class="btn btn-ghost" href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}">View plan</a>
+            {% if not plan['added'] %}
+                <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                    <button type="submit" class="btn btn-primary">Add to profile</button>
+                </form>
+            {% else %}
+                <span class="muted small">&check; Added</span>
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% endblock %}

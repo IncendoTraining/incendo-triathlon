@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Coach Inbox — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Coach inbox</h1>
+    <p class="muted">Questions from members, newest first.</p>
+</section>
+
+<div class="filter-row">
+    <a class="chip {{ 'chip-active' if status_filter == 'pending' }}" href="{{ url_for('main.coach_inbox', status='pending') }}">Pending</a>
+    <a class="chip {{ 'chip-active' if status_filter == 'answered' }}" href="{{ url_for('main.coach_inbox', status='answered') }}">Answered</a>
+    <a class="chip {{ 'chip-active' if status_filter == 'all' }}" href="{{ url_for('main.coach_inbox', status='all') }}">All</a>
+</div>
+
+{% if questions %}
+<ul class="qa-list">
+{% for q in questions %}
+    <li>
+        <p class="qa-meta">{{ q['user_name'] }} &middot; {{ q['user_email'] }} &middot; {{ q['created_at'] }}</p>
+        <p class="qa-question">{{ q['question_text'] }}</p>
+        {% if q['answer_body'] %}
+            <p class="qa-answer"><strong>Your reply:</strong> {{ q['answer_body'] }}</p>
+        {% else %}
+            <form method="post" action="{{ url_for('main.coach_reply', question_id=q['id']) }}" class="ask-form">
+                <textarea name="body" rows="3" required placeholder="Write your reply..."></textarea>
+                <button type="submit" class="btn btn-primary" style="margin-top:12px;">Send reply</button>
+            </form>
+        {% endif %}
+    </li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="muted">No questions here.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: incendo-triathlon
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "flask --app app init-db && python3 seed.py && gunicorn --bind 0.0.0.0:$PORT app:app"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/incendo.db
+      - key: FLASK_APP
+        value: app.py
+    disk:
+      name: incendo-data
+      mountPath: /var/data
+      sizeGB: 1

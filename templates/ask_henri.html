@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Ask Henri — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Ask Henri</h1>
+    <p class="muted">Direct access to your coach. Ask about your plan, your pacing, nutrition, recovery — anything.</p>
+</section>
+
+<form method="post" class="ask-form">
+    <label for="question_text" class="form-label">Your question</label>
+    <textarea id="question_text" name="question_text" rows="4" required placeholder="e.g. How should I fuel my long rides?"></textarea>
+    <button type="submit" class="btn btn-primary" style="margin-top:12px;">Send to Henri</button>
+</form>
+
+<section>
+    <h2>Your questions</h2>
+    {% if my_questions %}
+        <ul class="qa-list">
+        {% for q in my_questions %}
+            <li>
+                <p class="qa-question">{{ q['question_text'] }}</p>
+                {% if q['answer_body'] %}
+                    <p class="qa-answer"><strong>Henri:</strong> {{ q['answer_body'] }}</p>
+                {% else %}
+                    <p class="muted small">Awaiting Henri's reply&hellip;</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No questions yet — ask your first one above.</p>
+    {% endif %}
+</section>
+{% endblock %}

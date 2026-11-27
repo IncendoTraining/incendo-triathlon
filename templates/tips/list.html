@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Training Tips — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Training advice &amp; tips</h1>
+</section>
+
+<div class="filter-row">
+    <a class="chip {{ 'chip-active' if not active_category }}" href="{{ url_for('main.tips') }}">All</a>
+    {% for c in categories %}
+        <a class="chip {{ 'chip-active' if active_category == c['category'] }}" href="{{ url_for('main.tips', category=c['category']) }}">{{ c['category'] }}</a>
+    {% endfor %}
+</div>
+
+<div class="card-grid">
+{% for tip in tips %}
+    <div class="tip-card">
+        <span class="tag">{{ tip['category'] }}</span>
+        <h3>{{ tip['title'] }}</h3>
+        <p>{{ tip['body'] }}</p>
+    </div>
+{% else %}
+    <p class="muted">No tips yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

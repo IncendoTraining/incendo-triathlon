@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign up — INCENDO Training{% endblock %}
+{% block content %}
+<section class="auth-form">
+    <h1>Create your free account</h1>
+    <p class="muted">Get instant access to your free 4-week starter plan.</p>
+    <form method="post" novalidate>
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required autofocus>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8">
+
+        <label for="confirm_password">Confirm password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+
+        <button type="submit" class="btn btn-primary btn-block">Start training free</button>
+    </form>
+    <p class="muted">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

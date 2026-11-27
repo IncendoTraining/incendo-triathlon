@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ plan['title'] }} — INCENDO Training{% endblock %}
+{% block content %}
+<section class="plan-hero">
+    <p class="muted small plan-hero-tagline">{{ plan['tagline'] }}</p>
+    <h1>{{ plan['title'] }}</h1>
+    <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['level'] or plan['discipline'] }}</p>
+    <p>{{ plan['description'] }}</p>
+    {% if not added %}
+        <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+            <button type="submit" class="btn btn-primary">Add to my profile</button>
+        </form>
+    {% endif %}
+</section>
+
+{% if plan['welcome_heading'] %}
+<section class="plan-intro">
+    <h2>{{ plan['welcome_heading'] }}</h2>
+    <p>{{ plan['welcome_body'] }}</p>
+
+    <div class="intro-grid">
+        {% if who_for_list %}
+        <div>
+            <h3>Who should use this</h3>
+            <ul>{% for item in who_for_list %}<li>{{ item }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if plan['who_not_for'] %}
+        <div>
+            <h3>Who this is not for</h3>
+            <p>{{ plan['who_not_for'] }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if effort_guide %}
+    <h3>Effort guide</h3>
+    <table class="effort-table">
+        <thead><tr><th>RPE</th><th>How it feels</th><th>Talk test</th></tr></thead>
+        <tbody>
+        {% for row in effort_guide %}
+            <tr><td>{{ row['rpe'] }}</td><td>{{ row['feel'] }}</td><td>{{ row['talk_test'] }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if nutrition_tips_list %}
+        <h3>Nutrition &amp; recovery quick tips</h3>
+        <ul>{% for item in nutrition_tips_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+</section>
+{% endif %}
+
+{% for week in weeks %}
+<section class="week-block" id="week-{{ week['week_number'] }}">
+    <h2>Week {{ week['week_number'] }}{% if week['focus'] %} &mdash; {{ week['focus'] }}{% endif %}</h2>
+    {% if week['intro_body'] %}<p class="week-intro">{{ week['intro_body'] }}</p>{% endif %}
+
+    <table class="workout-table">
+        <thead>
+            <tr><th></th><th>Day</th><th>Discipline</th><th>Session</th><th>Session details</th></tr>
+        </thead>
+        <tbody>
+        {% set days = {1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday',7:'Sunday'} %}
+        {% for w in workouts_by_week[week['id']] %}
+            <tr class="{{ 'done' if w['done'] else '' }}">
+                <td>
+                    {% if added %}
+                    <form method="post" action="{{ url_for('main.toggle_workout', workout_id=w['id']) }}">
+                        <button type="submit" class="checkbox-btn" aria-label="Toggle complete">{{ '✓' if w['done'] else '' }}</button>
+                    </form>
+                    {% endif %}
+                </td>
+                <td>{{ days[w['day_of_week']] }}</td>
+                <td><span class="tag">{{ w['discipline'] }}</span></td>
+                <td>{{ w['title'] }}</td>
+                <td class="session-details">
+                    {% if w['description'] %}<p>{{ w['description'] }}</p>{% endif %}
+                    {% if w['coach_cue'] %}<p class="coach-cue"><strong>Coach's cue:</strong> {{ w['coach_cue'] }}</p>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if week['nutrition_note'] or week['recovery_note'] or week['coaching_lesson'] %}
+    <div class="week-footer">
+        {% if week['nutrition_note'] %}
+        <div><h4>Nutrition</h4><p>{{ week['nutrition_note'] }}</p></div>
+        {% endif %}
+        {% if week['recovery_note'] %}
+        <div><h4>Recovery</h4><p>{{ week['recovery_note'] }}</p></div>
+        {% endif %}
+        {% if week['coaching_lesson'] %}
+        <div><h4>Coaching lesson</h4><p>{{ week['coaching_lesson'] }}</p></div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endfor %}
+
+{% if plan['after_plan_heading'] %}
+<section class="plan-outro">
+    <h2>{{ plan['after_plan_heading'] }}</h2>
+    <p>{{ plan['after_plan_body'] }}</p>
+
+    {% if plan['next_steps_body'] %}
+        <h3>Your next step</h3>
+        <p>{{ plan['next_steps_body'] }}</p>
+    {% endif %}
+
+    {% if next_steps_list %}
+        <h3>What a longer programme should include</h3>
+        <ul>{% for item in next_steps_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if plan['disclaimer'] %}
+        <p class="disclaimer">{{ plan['disclaimer'] }}</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
