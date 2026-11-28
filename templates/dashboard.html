@@ -33,18 +33,42 @@
 </script>
 
 {% if today_entry %}
-<section class="today-card">
-    <span class="tag tag-accent">Today's session &middot; {{ today_entry['plan']['title'] }}</span>
-    <h3>{{ today_entry['workout']['discipline']|discipline_icon }} {{ today_entry['workout']['discipline'] }} &middot; {{ today_entry['workout']['title'] }}</h3>
-    {% if today_entry['workout']['description'] %}<p>{{ today_entry['workout']['description'] }}</p>{% endif %}
-    {% if today_entry['workout']['coach_cue'] %}<p class="coach-cue"><strong>Coach's cue:</strong> {{ today_entry['workout']['coach_cue'] }}</p>{% endif %}
-    <div class="card-actions">
+<section class="page-head day-detail-head" style="margin-bottom:0;">
+    <p class="muted small" style="margin-bottom:2px;">Today's session &middot; {{ today_entry['plan']['title'] }}</p>
+</section>
+<section class="day-detail-card {{ 'done' if today_entry['workout']['done'] }}" style="margin-bottom:36px;">
+    <div class="day-detail-top">
+        <span class="tag">{{ today_entry['workout']['discipline']|discipline_icon }} {{ today_entry['workout']['discipline'] }}</span>
+        {% if today_entry['workout']['done'] %}<span class="tag tag-accent">&check; Completed</span>{% endif %}
+    </div>
+    <h2>{{ today_entry['workout']['title'] }}</h2>
+
+    {% if today_entry['workout']['description'] %}
+        <div class="day-detail-section">
+            <h3>Session</h3>
+            <ul class="session-steps">
+                {% for step in today_entry['workout']['description']|session_steps %}
+                    <li>{{ step }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if today_entry['workout']['coach_cue'] %}
+        <div class="day-detail-section coach-cue-block">
+            <h3>Coach's cue</h3>
+            <p class="coach-cue">{{ today_entry['workout']['coach_cue'] }}</p>
+        </div>
+    {% endif %}
+
+    <div class="card-actions" style="margin-top:20px;">
         <a class="btn btn-ghost"
            href="{{ url_for('main.plan_detail', plan_id=today_entry['plan']['id']) }}#week-{{ today_entry['week_number'] }}">
            View in plan
         </a>
         {% if not today_entry['workout']['done'] %}
             <form method="post" action="{{ url_for('main.toggle_workout', workout_id=today_entry['workout']['id']) }}">
+                <input type="hidden" name="next" value="{{ url_for('main.dashboard') }}">
                 <button type="submit" class="btn btn-primary">Mark complete</button>
             </form>
         {% else %}

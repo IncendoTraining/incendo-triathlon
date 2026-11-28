@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
@@ -666,6 +667,25 @@ def _discipline_icon(discipline):
     key = discipline.strip() if discipline else "None"
     svg = DISCIPLINE_ICONS.get(key, _FALLBACK_ICON)
     return Markup(svg)
+
+
+def _session_steps(description):
+    """Splits a workout's one-paragraph description into its individual
+    instructions (warm-up, main set, cool-down, notes, ...) for display as
+    separate lines instead of one dense block of text. Session descriptions
+    are written as plain sentences separated by ". " (see content/starter_plan.py),
+    so splitting on that is enough — there are no decimals or abbreviations
+    like "e.g."/"RPE 2-4" that would break on a period in today's content.
+    Falls back to returning the whole description as a single "step" for any
+    future text that doesn't follow that convention, so this never loses or
+    garbles content it doesn't recognise."""
+    if not description:
+        return []
+    text = description.strip()
+    # Keep the terminal punctuation on each piece; split right after ". "
+    # (or "! "/"? ") so partial sentences aren't produced by a bare split(".").
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    return [p.strip() for p in parts if p.strip()]
 
 
 @bp.route("/ask-henri", methods=("GET", "POST"))

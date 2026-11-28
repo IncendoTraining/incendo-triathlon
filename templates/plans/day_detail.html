@@ -18,7 +18,11 @@
     {% if workout['description'] %}
         <div class="day-detail-section">
             <h3>Session</h3>
-            <p>{{ workout['description'] }}</p>
+            <ul class="session-steps">
+                {% for step in workout['description']|session_steps %}
+                    <li>{{ step }}</li>
+                {% endfor %}
+            </ul>
         </div>
     {% endif %}
 

@@ -8,7 +8,7 @@ import db
 import auth
 import main
 import payments_routes
-from main import _youtube_embed_url, _discipline_icon
+from main import _youtube_embed_url, _discipline_icon, _session_steps
 
 
 def create_app():
@@ -23,6 +23,7 @@ def create_app():
     app.register_blueprint(payments_routes.bp)
     app.jinja_env.filters["youtube_embed"] = _youtube_embed_url
     app.jinja_env.filters["discipline_icon"] = _discipline_icon
+    app.jinja_env.filters["session_steps"] = _session_steps
 
     @app.context_processor
     def inject_now_year():
