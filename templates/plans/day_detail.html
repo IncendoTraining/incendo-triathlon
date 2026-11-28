@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ day_name }} — {{ plan['title'] }} — INCENDO Training{% endblock %}
+{% block body_class %}no-copy{% endblock %}
+{% block content %}
+<section class="page-head day-detail-head">
+    <a class="back-link" href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}#week-{{ week['week_number'] }}">&larr; Week {{ week['week_number'] }}</a>
+    <h1>{{ workout['discipline']|discipline_icon }} {{ day_name }}</h1>
+    <p class="muted">Week {{ week['week_number'] }}{% if week['focus'] %} &middot; {{ week['focus'] }}{% endif %} &middot; {{ plan['title'] }}</p>
+</section>
+
+<section class="day-detail-card {{ 'done' if workout['done'] }}">
+    <div class="day-detail-top">
+        <span class="tag">{{ workout['discipline']|discipline_icon }} {{ workout['discipline'] }}</span>
+        {% if workout['done'] %}<span class="tag tag-accent">&check; Completed</span>{% endif %}
+    </div>
+    <h2>{{ workout['title'] }}</h2>
+
+    {% if workout['description'] %}
+        <div class="day-detail-section">
+            <h3>Session</h3>
+            <p>{{ workout['description'] }}</p>
+        </div>
+    {% endif %}
+
+    {% if workout['coach_cue'] %}
+        <div class="day-detail-section coach-cue-block">
+            <h3>Coach's cue</h3>
+            <p class="coach-cue">{{ workout['coach_cue'] }}</p>
+        </div>
+    {% endif %}
+
+    {% if has_access %}
+        <div class="card-actions" style="margin-top:20px;">
+            <form method="post" action="{{ url_for('main.toggle_workout', workout_id=workout['id']) }}">
+                <input type="hidden" name="next" value="{{ url_for('main.day_detail', plan_id=plan['id'], week_number=week['week_number'], day_of_week=day_of_week) }}">
+                <button type="submit" class="btn {{ 'btn-ghost' if workout['done'] else 'btn-primary' }}">
+                    {{ 'Mark as not done' if workout['done'] else 'Mark complete' }}
+                </button>
+            </form>
+        </div>
+
+        <div class="day-detail-section">
+            <details class="session-note-details" {{ 'open' if existing_note }}>
+                <summary class="muted small">{{ 'Edit my note' if existing_note else '+ Add a note' }}</summary>
+                <form method="post" action="{{ url_for('main.save_session_note', workout_id=workout['id']) }}" class="session-note-form">
+                    <input type="hidden" name="next" value="{{ url_for('main.day_detail', plan_id=plan['id'], week_number=week['week_number'], day_of_week=day_of_week) }}">
+                    <textarea name="note" rows="3" maxlength="500" placeholder="Add a personal note about this session&hellip;">{{ existing_note or '' }}</textarea>
+                    <button type="submit" class="btn btn-ghost btn-small">Save note</button>
+                </form>
+            </details>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -6,6 +6,23 @@
     <title>{% block title %}INCENDO Training{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Lets the app be added to a phone's home screen and launch full-screen
+         like a native app (no browser address bar/chrome), matching the
+         "Add to home screen" flow already offered on the dashboard/profile. -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#1f1e1e">
+    <!-- iOS requires a square, fully opaque icon for the home-screen tile —
+         the main flame logo is tall/transparent (fine for in-page use) but
+         silently fails as a home-screen icon, which is why "Add to Home
+         Screen" previously showed a blank/default icon. icon-180.png is a
+         square, flattened (no alpha) version on the brand-dark background,
+         generated specifically for this. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/icon-180.png') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="INCENDO">
 </head>
 <body class="{% if g.user %}has-bottom-nav {% endif %}{% block body_class %}{% endblock %}">
     <header class="site-header">

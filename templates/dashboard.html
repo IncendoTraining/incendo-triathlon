@@ -105,27 +105,4 @@
         <p class="muted">Nothing posted yet.</p>
     {% endif %}
 </section>
-
-<section>
-    <div class="section-head">
-        <h2>Ask Henri</h2>
-        <a href="{{ url_for('main.ask_henri') }}">Go to Q&amp;A &rarr;</a>
-    </div>
-    {% if my_questions %}
-        <ul class="qa-list">
-        {% for q in my_questions %}
-            <li>
-                <p class="qa-question">{{ q['question_text'] }}</p>
-                {% if q['answer_body'] %}
-                    <p class="qa-answer"><strong>Henri:</strong> {{ q['answer_body'] }}</p>
-                {% else %}
-                    <p class="muted small">Awaiting Henri's reply&hellip;</p>
-                {% endif %}
-            </li>
-        {% endfor %}
-        </ul>
-    {% else %}
-        <p class="muted">You haven't asked Henri anything yet. <a href="{{ url_for('main.ask_henri') }}">Ask your first question</a>.</p>
-    {% endif %}
-</section>
 {% endblock %}

@@ -96,43 +96,22 @@
     </h2>
     {% if week['intro_body'] %}<p class="week-intro">{{ week['intro_body'] }}</p>{% endif %}
 
-    <div class="workout-table-scroll">
-    <table class="workout-table">
-        <thead>
-            <tr><th></th><th>Day</th><th>Discipline</th><th>Session</th><th>Session details</th></tr>
-        </thead>
-        <tbody>
-        {% set days = {1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday',7:'Sunday'} %}
-        {% for w in workouts_by_week[week['id']] %}
-            <tr class="{{ 'done' if w['done'] else '' }}">
-                <td>
-                    {% if added %}
-                    <form method="post" action="{{ url_for('main.toggle_workout', workout_id=w['id']) }}">
-                        <button type="submit" class="checkbox-btn" aria-label="Toggle complete">{{ '✓' if w['done'] else '' }}</button>
-                    </form>
-                    {% endif %}
-                </td>
-                <td>{{ days[w['day_of_week']] }}</td>
-                <td><span class="tag">{{ w['discipline']|discipline_icon }} {{ w['discipline'] }}</span></td>
-                <td>{{ w['title'] }}</td>
-                <td class="session-details">
-                    {% if w['description'] %}<p>{{ w['description'] }}</p>{% endif %}
-                    {% if w['coach_cue'] %}<p class="coach-cue"><strong>Coach's cue:</strong> {{ w['coach_cue'] }}</p>{% endif %}
-                    {% if added %}
-                        {% set existing_note = session_notes_by_workout.get(w['id']) %}
-                        <details class="session-note-details" {{ 'open' if existing_note }}>
-                            <summary class="muted small">{{ 'Edit my note' if existing_note else '+ Add a note' }}</summary>
-                            <form method="post" action="{{ url_for('main.save_session_note', workout_id=w['id']) }}" class="session-note-form">
-                                <textarea name="note" rows="2" maxlength="500" placeholder="Add a personal note about this session&hellip;">{{ existing_note or '' }}</textarea>
-                                <button type="submit" class="btn btn-ghost btn-small">Save note</button>
-                            </form>
-                        </details>
-                    {% endif %}
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="day-card-list">
+    {% set days = {1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday',7:'Sunday'} %}
+    {% for w in workouts_by_week[week['id']] %}
+        <a class="day-card {{ 'done' if w['done'] else '' }}"
+           href="{{ url_for('main.day_detail', plan_id=plan['id'], week_number=week['week_number'], day_of_week=w['day_of_week']) }}">
+            <span class="day-card-icon">{{ w['discipline']|discipline_icon }}</span>
+            <span class="day-card-body">
+                <span class="day-card-day">{{ days[w['day_of_week']] }}</span>
+                <span class="day-card-title">{{ w['title'] }}</span>
+                <span class="day-card-sub muted small">{{ w['discipline'] }}{% if w['duration_minutes'] %} &middot; {{ w['duration_minutes'] }}m{% endif %}{% if w['done'] %} &middot; Completed{% endif %}</span>
+            </span>
+            <span class="day-card-status {{ 'day-card-status-done' if w['done'] }}" aria-hidden="true">
+                {% if w['done'] %}&check;{% else %}&rsaquo;{% endif %}
+            </span>
+        </a>
+    {% endfor %}
     </div>
 
     {% if week['nutrition_note'] or week['recovery_note'] or week['coaching_lesson'] %}

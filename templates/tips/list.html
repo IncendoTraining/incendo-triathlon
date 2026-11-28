@@ -28,7 +28,8 @@
     {% endfor %}
 </div>
 
-<div class="card-grid">
+{% if tips %}
+<div class="carousel-row">
 {% for tip in tips %}
     <div class="tip-card">
         <span class="tag">{{ tip['category'] }}</span>
@@ -43,8 +44,9 @@
             </div>
         {% endif %}
     </div>
-{% else %}
-    <p class="muted">No tips yet.</p>
 {% endfor %}
 </div>
+{% else %}
+    <p class="muted">No tips yet.</p>
+{% endif %}
 {% endblock %}

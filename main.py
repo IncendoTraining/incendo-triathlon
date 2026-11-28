@@ -48,6 +48,20 @@ def _now_iso():
     return _now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _safe_next_url(next_url):
+    """Only redirect to a same-site relative path (e.g. "/plans/3#week-2").
+    The "next" value comes from a hidden form field, so without this check a
+    crafted form could redirect a member to an attacker's site after they
+    mark a session complete — a classic open-redirect."""
+    if not next_url:
+        return None
+    if next_url.startswith("//") or ":" in next_url.split("/", 1)[0]:
+        return None  # protocol-relative ("//evil.com") or scheme-qualified
+    if not next_url.startswith("/"):
+        return None
+    return next_url
+
+
 def _parse_db_datetime(value):
     if not value:
         return None
@@ -141,6 +155,23 @@ def _todays_workout(db, plan_id, started_at):
     return None
 
 
+def _rotating_daily_tips(db, count=3):
+    """Picks `count` tips for the dashboard's "Latest from Learn" section,
+    rotating to a different set once per calendar day rather than always
+    showing the same newest tips. The selection is the same for every member
+    on a given day (seeded by today's date, not per-user), and wraps around
+    the full tips list once it's been exhausted, so this keeps working
+    sensibly whether there are 3 tips or 300."""
+    all_tips = db.execute("SELECT * FROM tips ORDER BY created_at DESC").fetchall()
+    if not all_tips:
+        return []
+    if len(all_tips) <= count:
+        return all_tips
+    days_since_epoch = (datetime.now(timezone.utc).date() - datetime(1970, 1, 1).date()).days
+    start = (days_since_epoch * count) % len(all_tips)
+    return [all_tips[(start + i) % len(all_tips)] for i in range(count)]
+
+
 @bp.route("/dashboard")
 @login_required
 def dashboard():
@@ -173,21 +204,7 @@ def dashboard():
         if result:
             today_entry = {"plan": latest, **result}
 
-    recent_tips = db.execute(
-        "SELECT * FROM tips ORDER BY created_at DESC LIMIT 3"
-    ).fetchall()
-
-    my_questions = db.execute(
-        """
-        SELECT q.*, a.body AS answer_body, a.answered_at
-        FROM questions q
-        LEFT JOIN answers a ON a.question_id = q.id
-        WHERE q.user_id = ?
-        ORDER BY q.created_at DESC
-        LIMIT 3
-        """,
-        (g.user["id"],),
-    ).fetchall()
+    recent_tips = _rotating_daily_tips(db, count=3)
 
     credits = get_question_credits(db, g.user["id"])
 
@@ -195,7 +212,6 @@ def dashboard():
         "dashboard.html",
         my_plans=my_plans,
         recent_tips=recent_tips,
-        my_questions=my_questions,
         today_entry=today_entry,
         credits=credits,
         coach_email=COACH_EMAIL,
@@ -349,6 +365,72 @@ def plan_detail(plan_id):
     )
 
 
+@bp.route("/plans/<int:plan_id>/week/<int:week_number>/day/<int:day_of_week>")
+@login_required
+def day_detail(plan_id, week_number, day_of_week):
+    """A single day's full workout detail — the drill-down from a day card on
+    the week view (dashboard's Today card, or a plan's week-by-week list).
+    Mirrors plan_detail's access/locking rules exactly: a non-member only
+    ever sees sample weeks, so a day outside those weeks 404s for them the
+    same way plan_detail would simply omit it from the page."""
+    db = get_db()
+    plan = db.execute("SELECT * FROM training_plans WHERE id = ?", (plan_id,)).fetchone()
+    if plan is None:
+        abort(404)
+
+    added = db.execute(
+        "SELECT * FROM user_plans WHERE user_id = ? AND plan_id = ?", (g.user["id"], plan_id)
+    ).fetchone()
+    has_access = bool(added) and added["status"] != "expired"
+
+    week = db.execute(
+        "SELECT * FROM plan_weeks WHERE plan_id = ? AND week_number = ?", (plan_id, week_number)
+    ).fetchone()
+    if week is None:
+        abort(404)
+
+    if not has_access:
+        sample_weeks = _sample_weeks_for_plan(
+            db, plan_id, db.execute(
+                "SELECT * FROM plan_weeks WHERE plan_id = ? ORDER BY week_number", (plan_id,)
+            ).fetchall(),
+        )
+        if week["id"] not in {w["id"] for w in sample_weeks}:
+            # Outside the free sample — same boundary plan_detail enforces,
+            # just applied to a single day instead of a whole week section.
+            abort(404)
+
+    workout = db.execute(
+        """SELECT w.*,
+               EXISTS(SELECT 1 FROM workout_logs wl WHERE wl.workout_id = w.id AND wl.user_id = ?) AS done
+           FROM workouts w WHERE w.week_id = ? AND w.day_of_week = ? ORDER BY w.sort_order LIMIT 1""",
+        (g.user["id"], week["id"], day_of_week),
+    ).fetchone()
+    if workout is None:
+        abort(404)
+
+    existing_note = None
+    if has_access:
+        note_row = db.execute(
+            "SELECT note FROM session_notes WHERE user_id = ? AND workout_id = ?",
+            (g.user["id"], workout["id"]),
+        ).fetchone()
+        existing_note = note_row["note"] if note_row else None
+
+    days = {1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday"}
+
+    return render_template(
+        "plans/day_detail.html",
+        plan=plan,
+        week=week,
+        workout=workout,
+        day_name=days.get(day_of_week, ""),
+        day_of_week=day_of_week,
+        has_access=has_access,
+        existing_note=existing_note,
+    )
+
+
 @bp.route("/plans/<int:plan_id>/add", methods=("POST",))
 @login_required
 def add_plan(plan_id):
@@ -432,6 +514,13 @@ def toggle_workout(workout_id):
     db.commit()
 
     week = db.execute("SELECT * FROM plan_weeks WHERE id = ?", (workout["week_id"],)).fetchone()
+    # Forms that submit this (the plan's week view, the day-detail page, the
+    # dashboard's Today card) each include a hidden "next" field so marking a
+    # session complete returns the member to wherever they actually were,
+    # instead of always bouncing them to the full plan page.
+    next_url = _safe_next_url(request.form.get("next"))
+    if next_url:
+        return redirect(next_url)
     return redirect(url_for("main.plan_detail", plan_id=week["plan_id"]) + f"#week-{week['week_number']}")
 
 
@@ -873,6 +962,9 @@ def save_session_note(workout_id):
     db.commit()
 
     week = db.execute("SELECT * FROM plan_weeks WHERE id = ?", (workout["week_id"],)).fetchone()
+    next_url = _safe_next_url(request.form.get("next"))
+    if next_url:
+        return redirect(next_url)
     return redirect(url_for("main.plan_detail", plan_id=week["plan_id"]) + f"#week-{week['week_number']}")
 
 

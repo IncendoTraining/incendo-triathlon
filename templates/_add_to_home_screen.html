@@ -1,22 +1,75 @@
 {# Shared instructions for installing the web app to a phone's home screen.
    Included both as a dismissible dashboard card and as a permanent, always-
    available help section on the profile page — see those templates for how
-   each wraps this partial. #}
+   each wraps this partial. Each step shows the actual button shape to look
+   for (the share square-with-arrow, the three-dot overflow menu, a bordered
+   "+" add-plus) rather than just naming it, so a member can match the icon
+   on their own screen instead of hunting for the right word. #}
 <div class="a2hs-instructions">
     <div class="a2hs-platform">
         <h4>On iPhone / iPad (Safari)</h4>
-        <ol>
-            <li>Tap the <strong>Share</strong> button (the square with an arrow pointing up) in Safari's toolbar.</li>
-            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-            <li>Tap <strong>Add</strong> in the top right.</li>
+        <ol class="a2hs-steps">
+            <li>
+                <span class="a2hs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4"/>
+                        <path d="M7 8l5-5 5 5"/>
+                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
+                    </svg>
+                </span>
+                <span>Tap the <strong>Share</strong> button in Safari's toolbar (the square with an arrow pointing up).</span>
+            </li>
+            <li>
+                <span class="a2hs-step-icon a2hs-step-icon-text" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="4"/>
+                        <path d="M12 8v8"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                </span>
+                <span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+            </li>
+            <li>
+                <span class="a2hs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6L9 17l-5-5"/>
+                    </svg>
+                </span>
+                <span>Tap <strong>Add</strong> in the top right.</span>
+            </li>
         </ol>
     </div>
     <div class="a2hs-platform">
         <h4>On Android (Chrome)</h4>
-        <ol>
-            <li>Tap the <strong>&#8942;</strong> menu (three dots) in the top right of Chrome.</li>
-            <li>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</li>
-            <li>Tap <strong>Add</strong> to confirm.</li>
+        <ol class="a2hs-steps">
+            <li>
+                <span class="a2hs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <circle cx="12" cy="5" r="1.8"/>
+                        <circle cx="12" cy="12" r="1.8"/>
+                        <circle cx="12" cy="19" r="1.8"/>
+                    </svg>
+                </span>
+                <span>Tap the three-dot menu in the top right of Chrome.</span>
+            </li>
+            <li>
+                <span class="a2hs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="4"/>
+                        <path d="M12 8v8"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                </span>
+                <span>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</span>
+            </li>
+            <li>
+                <span class="a2hs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6L9 17l-5-5"/>
+                    </svg>
+                </span>
+                <span>Tap <strong>Add</strong> to confirm.</span>
+            </li>
         </ol>
     </div>
 </div>
