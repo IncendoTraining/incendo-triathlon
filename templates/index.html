@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% block title %}INCENDO Training — Ironman Coaching{% endblock %}
 {% block content %}
-<section class="hero">
-    <img src="{{ url_for('static', filename='img/incendo-flame-on-dark.png') }}" alt="" style="height:90px;margin-bottom:20px;">
-    <h1>Ignite your journey.</h1>
-    <p class="hero-sub">
-        INCENDO Triathlon is the simple way to prepare for your race — a free 4-week
-        starter plan, a full library of structured plans, honest training advice, and
-        direct access to ask Henri anything.
-    </p>
-    <div class="hero-actions">
-        <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Create your free account</a>
-        <a class="btn btn-ghost" style="border-color:#fff;color:#fff;" href="{{ url_for('auth.login') }}">Log in</a>
+<section class="hero hero-photo">
+    <div class="hero-content">
+        <img src="{{ url_for('static', filename='img/incendo-flame-on-dark.png') }}" alt="" class="hero-flame">
+        <h1>Ignite your journey.</h1>
+        <p class="hero-sub">
+            INCENDO Triathlon is the simple way to prepare for your race — a free 4-week
+            starter plan, a full library of structured plans, honest training advice, and
+            direct access to ask Henri anything.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Create your free account</a>
+            <a class="btn btn-ghost" style="border-color:#fff;color:#fff;" href="{{ url_for('auth.login') }}">Log in</a>
+        </div>
     </div>
 </section>
 
