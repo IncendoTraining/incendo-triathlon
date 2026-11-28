@@ -14,6 +14,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template_string, 
 from auth import login_required
 from db import get_db
 from main import _pause_other_active_plans
+from notifications import notify_paid_video_order
 from payments import PRODUCTS, is_live, verify_webhook_signature
 
 bp = Blueprint("payments", __name__, url_prefix="/payments")
@@ -52,6 +53,16 @@ def _fulfil(db, payment):
             "UPDATE video_orders SET status = 'paid', paid_at = ?, due_at = ? WHERE id = ?",
             (_now_iso(), due, payment["product_ref_id"]),
         )
+        order = db.execute(
+            "SELECT * FROM video_orders WHERE id = ?", (payment["product_ref_id"],)
+        ).fetchone()
+        member = db.execute(
+            "SELECT name FROM users WHERE id = ?", (payment["user_id"],)
+        ).fetchone()
+        if order and member:
+            notify_paid_video_order(
+                member["name"], order["occasion"], order["recipient_name"], order["message_brief"]
+            )
     elif payment["product_type"] == "plan":
         plan = db.execute(
             "SELECT * FROM training_plans WHERE id = ?", (payment["product_ref_id"],)

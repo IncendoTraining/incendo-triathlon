@@ -8,6 +8,7 @@ from markupsafe import Markup
 
 from auth import coach_required, login_required
 from db import get_db
+from notifications import notify_new_question
 from payments import PRODUCTS, create_checkout
 
 bp = Blueprint("main", __name__)
@@ -713,6 +714,7 @@ def ask_henri():
                 "INSERT INTO questions (user_id, topic, question_text) VALUES (?, ?, ?)",
                 (g.user["id"], topic, question_text),
             )
+            notify_new_question(g.user["name"], topic, question_text)
             if has_free_question:
                 db.execute(
                     "UPDATE question_credits SET free_question_used = 1 WHERE user_id = ?",

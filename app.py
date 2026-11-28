@@ -1,3 +1,4 @@
+import logging
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +13,12 @@ from main import _youtube_embed_url, _discipline_icon, _session_steps
 
 
 def create_app():
+    # Ensures notifications.py's "email not configured yet" / "email failed
+    # to send" log lines (and anything else logged via the standard logging
+    # module) actually surface in Render's log viewer, rather than silently
+    # going nowhere without an explicit logging config.
+    logging.basicConfig(level=logging.INFO)
+
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-change-me"),

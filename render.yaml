@@ -22,6 +22,12 @@ services:
         sync: false   # optional — set once Yoco issues a webhook signing secret
       - key: YOUTUBE_CHANNEL_ID
         sync: false   # optional — the INCENDO Training YouTube channel's "UC..." ID, to show its videos on the Learn page
+      - key: RESEND_API_KEY
+        sync: false   # set this in the Render dashboard — your Resend API key. Leave unset to skip sending (logs instead) until email is configured.
+      - key: NOTIFY_TO_EMAIL
+        value: henri@henrischoeman.com
+      - key: NOTIFY_FROM_EMAIL
+        sync: false   # set once a sending domain is verified in Resend (e.g. notifications@incendotraining.com). Defaults to Resend's shared test address otherwise.
     disk:
       name: incendo-data
       mountPath: /var/data
