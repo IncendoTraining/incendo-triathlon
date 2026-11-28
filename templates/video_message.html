@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Personal Video Message — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Personal video message from Henri</h1>
+    <p class="muted">A personal, recorded video from Henri — up to 2 minutes, delivered to your profile within 7 days of payment.</p>
+</section>
+
+<section class="ask-henri-card">
+    <form method="post" class="ask-form">
+        <label class="form-label">What's it for?</label>
+        <div class="topic-row">
+            {% for o in occasions %}
+                <label class="topic-chip">
+                    <input type="radio" name="occasion" value="{{ o }}" required onclick="document.getElementById('recipient-field').style.display = (this.value === 'Birthday gift for someone else') ? 'block' : 'none';">
+                    <span>{{ o }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <div id="recipient-field" style="display:none; margin-top:20px;">
+            <label for="recipient_name" class="form-label">Who is it for?</label>
+            <input type="text" id="recipient_name" name="recipient_name" placeholder="e.g. Sarah">
+        </div>
+
+        <label for="message_brief" class="form-label" style="margin-top:20px;">What should Henri say?</label>
+        <textarea id="message_brief" name="message_brief" rows="5" required maxlength="{{ max_length }}"
+            placeholder="Give Henri the details — names, the occasion, any inside jokes, the tone you're after."
+            oninput="document.getElementById('char-count').textContent = this.value.length"></textarea>
+        <p class="muted small" style="margin-top:4px;"><span id="char-count">0</span> / {{ max_length }} characters.</p>
+
+        <div class="card-actions" style="margin-top:20px;">
+            <span class="promo-price">R{{ "%.2f"|format(price_cents / 100) }}</span>
+            <button type="submit" class="btn btn-primary">Request video — pay now</button>
+        </div>
+        <p class="muted small" style="margin-top:10px;">Delivered as a downloadable video on your profile within 7 days of payment.</p>
+    </form>
+</section>
+{% endblock %}

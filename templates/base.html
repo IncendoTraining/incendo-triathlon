@@ -7,21 +7,30 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="{% if g.user %}has-bottom-nav {% endif %}{% block body_class %}{% endblock %}">
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" href="{{ url_for('main.index') }}">
                 <img src="{{ url_for('static', filename='img/incendo-logo-white.png') }}" alt="INCENDO Triathlon">
             </a>
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav">
                 {% if g.user %}
                     <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('main.plan_library') }}">Plans</a>
-                    <a href="{{ url_for('main.tips') }}">Tips</a>
+                    <a href="{{ url_for('main.tips') }}">Learn</a>
                     <a href="{{ url_for('main.ask_henri') }}">Ask Henri</a>
                     {% if g.user['is_coach'] %}
                         <a href="{{ url_for('main.coach_inbox') }}">Coach Inbox</a>
+                        <a href="{{ url_for('main.coach_video_orders') }}">Video Orders</a>
                     {% endif %}
+                    <a href="{{ url_for('main.profile') }}" class="nav-profile">
+                        {% if g.user['profile_photo_filename'] %}
+                            <img class="nav-avatar" src="{{ url_for('main.profile_photo', user_id=g.user['id']) }}" alt="">
+                        {% else %}
+                            <span class="nav-avatar nav-avatar-placeholder">{{ g.user['name'][0]|upper }}</span>
+                        {% endif %}
+                        Profile
+                    </a>
                     <a href="{{ url_for('auth.logout') }}">Log out</a>
                 {% else %}
                     <a href="{{ url_for('auth.login') }}">Log in</a>
@@ -50,5 +59,44 @@
             <p>&copy; {{ now_year }} INCENDO Triathlon. Ignite your journey.</p>
         </div>
     </footer>
+
+    {% if g.user %}
+    <nav class="bottom-nav" aria-label="Primary">
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'bottom-nav-active' if request.endpoint == 'main.dashboard' }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('main.plan_library') }}" class="{{ 'bottom-nav-active' if request.endpoint in ('main.plan_library', 'main.plan_detail') }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v13.5"/><path d="M4 19.5h14"/><path d="M8 8h6M8 11.5h6"/></svg>
+            <span>Plans</span>
+        </a>
+        <a href="{{ url_for('main.tips') }}" class="{{ 'bottom-nav-active' if request.endpoint == 'main.tips' }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
+            <span>Learn</span>
+        </a>
+        <a href="{{ url_for('main.ask_henri') }}" class="{{ 'bottom-nav-active' if request.endpoint == 'main.ask_henri' }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11H8l-4 3.5v-3.5z"/></svg>
+            <span>Ask Henri</span>
+        </a>
+        <a href="{{ url_for('main.profile') }}" class="{{ 'bottom-nav-active' if request.endpoint == 'main.profile' }}">
+            {% if g.user['profile_photo_filename'] %}
+                <img class="bottom-nav-avatar" src="{{ url_for('main.profile_photo', user_id=g.user['id']) }}" alt="">
+            {% else %}
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 19.5a7.5 7.5 0 0 1 15 0"/></svg>
+            {% endif %}
+            <span>Profile</span>
+        </a>
+    </nav>
+    {% endif %}
+
+    <script>
+        // Light deterrent against casual copying of paid plan content — not
+        // real protection (a determined visitor can still view source or
+        // screenshot), just raises the bar above effortless copy/paste.
+        if (document.body.classList.contains('no-copy')) {
+            document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+            document.addEventListener('copy', function (e) { e.preventDefault(); });
+        }
+    </script>
 </body>
 </html>

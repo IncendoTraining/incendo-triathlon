@@ -5,32 +5,91 @@
     <h1>Welcome back, {{ g.user['name'] }}</h1>
 </section>
 
+<section id="a2hs-card" class="a2hs-card" style="display:none;">
+    <button type="button" class="a2hs-dismiss" onclick="dismissA2HS(event)" aria-label="Dismiss">&times;</button>
+    <details class="a2hs-details">
+        <summary>
+            <h3>Add INCENDO Training to your home screen</h3>
+            <p class="muted">Get one-tap access like a regular app — no app store needed. Tap to see how.</p>
+        </summary>
+        <div class="a2hs-details-body">
+            {% include "_add_to_home_screen.html" %}
+            <p class="muted small" style="margin-top:14px;">You can always find these steps again later on your <a href="{{ url_for('main.profile') }}">profile page</a>.</p>
+        </div>
+    </details>
+</section>
+<script>
+    (function () {
+        if (!localStorage.getItem('a2hsDismissed')) {
+            document.getElementById('a2hs-card').style.display = 'block';
+        }
+    })();
+    function dismissA2HS(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        localStorage.setItem('a2hsDismissed', '1');
+        document.getElementById('a2hs-card').style.display = 'none';
+    }
+</script>
+
+{% if today_entry %}
+<section class="today-card">
+    <span class="tag tag-accent">Today's session &middot; {{ today_entry['plan']['title'] }}</span>
+    <h3>{{ today_entry['workout']['discipline']|discipline_icon }} {{ today_entry['workout']['discipline'] }} &middot; {{ today_entry['workout']['title'] }}</h3>
+    {% if today_entry['workout']['description'] %}<p>{{ today_entry['workout']['description'] }}</p>{% endif %}
+    {% if today_entry['workout']['coach_cue'] %}<p class="coach-cue"><strong>Coach's cue:</strong> {{ today_entry['workout']['coach_cue'] }}</p>{% endif %}
+    <div class="card-actions">
+        <a class="btn btn-ghost"
+           href="{{ url_for('main.plan_detail', plan_id=today_entry['plan']['id']) }}#week-{{ today_entry['week_number'] }}">
+           View in plan
+        </a>
+        {% if not today_entry['workout']['done'] %}
+            <form method="post" action="{{ url_for('main.toggle_workout', workout_id=today_entry['workout']['id']) }}">
+                <button type="submit" class="btn btn-primary">Mark complete</button>
+            </form>
+        {% else %}
+            <span class="muted small" style="color:var(--success);">&check; Done</span>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
 <section>
     <div class="section-head">
-        <h2>Your plans</h2>
-        <a href="{{ url_for('main.plan_library') }}">Browse plan library &rarr;</a>
+        <h2>Train smarter with Henri</h2>
     </div>
-    {% if my_plans %}
-        <div class="card-grid">
-        {% for plan in my_plans %}
-            <a class="plan-card" href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}">
-                <h3>{{ plan['title'] }}</h3>
-                <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['discipline'] }}</p>
-                {% set pct = (plan['completed_workouts'] / plan['total_workouts'] * 100) if plan['total_workouts'] else 0 %}
-                <div class="progress-bar"><div class="progress-fill" style="width: {{ pct|round(0, 'floor') }}%"></div></div>
-                <p class="muted small">{{ plan['completed_workouts'] }} / {{ plan['total_workouts'] }} workouts complete</p>
-            </a>
-        {% endfor %}
+    <div class="card-grid">
+        <div class="promo-card">
+            <span class="promo-eyebrow">Ask Henri</span>
+            <h3>Got a question? Ask Henri.</h3>
+            <p>Stuck on a session, planning race week or chasing a new PB? Send one focused question and get a straight, expert answer.
+            {% if credits and not credits['free_question_used'] %}Your first question is free.{% endif %}</p>
+            <a class="btn btn-primary" href="{{ url_for('main.ask_henri') }}">Ask your question</a>
         </div>
-    {% else %}
-        <p class="muted">You haven't added any plans yet. <a href="{{ url_for('main.plan_library') }}">Browse the library</a>.</p>
-    {% endif %}
+
+        <div class="promo-card">
+            <span class="promo-eyebrow">Personal video</span>
+            <h3>A video message from Henri</h3>
+            <p>A birthday wish, a motivational boost before your next race, a gift for a fellow athlete, or a fan message — recorded personally by Henri and delivered to your profile within 7 days.</p>
+            <a class="btn btn-primary" href="{{ url_for('main.video_message_request') }}">Request a video &middot; R{{ "%.0f"|format(1500) }}</a>
+        </div>
+
+        <div class="promo-card">
+            <span class="promo-eyebrow">1:1 coaching</span>
+            <h3>Want more than a plan?</h3>
+            <p>Get training built around you, your race and your life, with Henri in your corner. Send a quick email — we've already written most of it for you, so just fill in the gaps.</p>
+            <a class="btn btn-primary"
+               href="mailto:{{ coach_email }}?subject=1:1%20Coaching%20Enquiry&body=Hi%20Henri%2C%0D%0A%0D%0AI%27d%20like%20to%20find%20out%20more%20about%201%3A1%20coaching.%0D%0A%0D%0AMy%20goal%3A%20%0D%0ARace%20I%27m%20preparing%20for%3A%20%0D%0AMy%20current%20plan%2Ftraining%3A%20%0D%0AWhat%20I%27m%20struggling%20with%3A%20%0D%0A%0D%0AThanks%2C%0D%0A{{ g.user['name']|urlencode }}">
+               Email Henri
+            </a>
+        </div>
+    </div>
 </section>
 
 <section>
     <div class="section-head">
-        <h2>Latest tips</h2>
-        <a href="{{ url_for('main.tips') }}">All tips &rarr;</a>
+        <h2>Latest from Learn</h2>
+        <a href="{{ url_for('main.tips') }}">Go to Learn &rarr;</a>
     </div>
     {% if recent_tips %}
         <div class="card-grid">
@@ -43,7 +102,7 @@
         {% endfor %}
         </div>
     {% else %}
-        <p class="muted">No tips posted yet.</p>
+        <p class="muted">Nothing posted yet.</p>
     {% endif %}
 </section>
 

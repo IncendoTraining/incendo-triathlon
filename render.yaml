@@ -12,6 +12,16 @@ services:
         value: /var/data/incendo.db
       - key: FLASK_APP
         value: app.py
+      - key: VIDEO_UPLOAD_DIR
+        value: /var/data/video_uploads
+      - key: PROFILE_PHOTO_DIR
+        value: /var/data/profile_photos
+      - key: YOCO_SECRET_KEY
+        sync: false   # set this in the Render dashboard (Environment tab) — your real Yoco secret key. Leave unset to keep test-mode checkout.
+      - key: YOCO_WEBHOOK_SECRET
+        sync: false   # optional — set once Yoco issues a webhook signing secret
+      - key: YOUTUBE_CHANNEL_ID
+        sync: false   # optional — the INCENDO Training YouTube channel's "UC..." ID, to show its videos on the Learn page
     disk:
       name: incendo-data
       mountPath: /var/data

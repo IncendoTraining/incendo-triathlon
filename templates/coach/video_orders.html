@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Video Orders — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Personal video orders</h1>
+    <p class="muted">Paid orders are ready for you to record and upload. Once uploaded, the member can download it from their profile immediately.</p>
+</section>
+
+<div class="filter-row">
+    <a class="chip {{ 'chip-active' if status_filter == 'paid' }}" href="{{ url_for('main.coach_video_orders', status='paid') }}">Paid — to do</a>
+    <a class="chip {{ 'chip-active' if status_filter == 'delivered' }}" href="{{ url_for('main.coach_video_orders', status='delivered') }}">Delivered</a>
+    <a class="chip {{ 'chip-active' if status_filter == 'all' }}" href="{{ url_for('main.coach_video_orders', status='all') }}">All</a>
+</div>
+
+{% if orders %}
+<ul class="qa-list">
+{% for o in orders %}
+    <li>
+        <p class="qa-meta">{{ o['user_name'] }} &middot; {{ o['user_email'] }} &middot; ordered {{ o['created_at'] }}</p>
+        <span class="tag" style="margin-bottom:8px;">{{ o['occasion'] }}</span>
+        {% if o['recipient_name'] %}<p class="muted small">For: {{ o['recipient_name'] }}</p>{% endif %}
+        <p class="qa-question">{{ o['message_brief'] }}</p>
+        {% if o['due_at'] %}<p class="muted small">Due by {{ o['due_at'][:10] }}</p>{% endif %}
+
+        {% if o['status'] == 'delivered' %}
+            <p class="qa-answer">Delivered {{ o['delivered_at'] }} — {{ o['video_filename'] }}</p>
+        {% elif o['status'] == 'paid' or o['status'] == 'in_progress' %}
+            <form method="post" action="{{ url_for('main.coach_upload_video', order_id=o['id']) }}" enctype="multipart/form-data" class="ask-form">
+                <label class="form-label">Upload finished video (MP4)</label>
+                <input type="file" name="video_file" accept="video/mp4,video/quicktime" required>
+                <button type="submit" class="btn btn-primary" style="margin-top:12px;">Upload &amp; deliver</button>
+            </form>
+        {% else %}
+            <p class="muted small">Awaiting payment.</p>
+        {% endif %}
+    </li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="muted">No orders here.</p>
+{% endif %}
+{% endblock %}

@@ -3,32 +3,93 @@
 {% block content %}
 <section class="page-head">
     <h1>Ask Henri</h1>
-    <p class="muted">Direct access to your coach. Ask about your plan, your pacing, nutrition, recovery — anything.</p>
 </section>
 
-<form method="post" class="ask-form">
-    <label for="question_text" class="form-label">Your question</label>
-    <textarea id="question_text" name="question_text" rows="4" required placeholder="e.g. How should I fuel my long rides?"></textarea>
-    <button type="submit" class="btn btn-primary" style="margin-top:12px;">Send to Henri</button>
-</form>
+<section class="ask-henri-card">
+    <div class="ask-henri-icon">?</div>
+    <h2 class="ask-henri-heading">Got a question? Ask Henri.</h2>
+    <p class="ask-henri-sub">Stuck on a session, planning race week or chasing a new PB? Send Henri one focused question and get a straight, expert answer in your inbox.</p>
+
+    <div class="credit-strip">
+        {% if has_free_question %}
+            <span class="tag tag-accent">Your free question is ready to use</span>
+        {% elif credits['credits_remaining'] > 0 %}
+            <span class="tag tag-accent">{{ credits['credits_remaining'] }} question credit{{ 's' if credits['credits_remaining'] != 1 }} remaining</span>
+        {% else %}
+            <span class="tag">No credits remaining</span>
+        {% endif %}
+    </div>
+
+    <form method="post" class="ask-form">
+        <label class="form-label">Topic</label>
+        <div class="topic-row">
+            {% for t in topics %}
+                <label class="topic-chip">
+                    <input type="radio" name="topic" value="{{ t }}" required>
+                    <span>{{ t }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <label for="question_text" class="form-label" style="margin-top:20px;">Your question</label>
+        <textarea id="question_text" name="question_text" rows="4" required maxlength="{{ max_length }}"
+            placeholder="e.g. How should I fuel my long rides?" oninput="document.getElementById('char-count').textContent = this.value.length"></textarea>
+        <p class="muted small" style="margin-top:4px;"><span id="char-count">0</span> / {{ max_length }} characters — keep it to one question at a time.</p>
+
+        {% if can_ask %}
+            <button type="submit" class="btn btn-primary" style="margin-top:12px;">Send to Henri</button>
+        {% else %}
+            <button type="submit" class="btn btn-primary" style="margin-top:12px;" disabled>Send to Henri</button>
+            <p class="muted small" style="margin-top:8px;">You're out of credits — buy more below to send this question.</p>
+        {% endif %}
+    </form>
+</section>
+
+{% if not can_ask or credits['credits_remaining'] == 0 %}
+<section class="buy-questions">
+    <div class="section-head">
+        <h2>Need another question?</h2>
+    </div>
+    <div class="card-grid">
+        <div class="plan-card">
+            <h3>Single question</h3>
+            <p class="muted">R{{ "%.2f"|format(products['question_single']['price_cents'] / 100) }} per question.</p>
+            <form method="post" action="{{ url_for('main.buy_questions', product_type='question_single') }}">
+                <button type="submit" class="btn btn-ghost">Buy 1 question</button>
+            </form>
+        </div>
+        <div class="plan-card">
+            <span class="tag tag-accent">Best value</span>
+            <h3>10-question bundle</h3>
+            <p class="muted">R{{ "%.2f"|format(products['question_bundle10']['price_cents'] / 100) }} for 10 questions.</p>
+            <form method="post" action="{{ url_for('main.buy_questions', product_type='question_bundle10') }}">
+                <button type="submit" class="btn btn-primary">Buy 10-pack</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <section>
-    <h2>Your questions</h2>
-    {% if my_questions %}
-        <ul class="qa-list">
-        {% for q in my_questions %}
-            <li>
-                <p class="qa-question">{{ q['question_text'] }}</p>
-                {% if q['answer_body'] %}
-                    <p class="qa-answer"><strong>Henri:</strong> {{ q['answer_body'] }}</p>
-                {% else %}
-                    <p class="muted small">Awaiting Henri's reply&hellip;</p>
-                {% endif %}
-            </li>
-        {% endfor %}
-        </ul>
-    {% else %}
-        <p class="muted">No questions yet — ask your first one above.</p>
-    {% endif %}
+    <div class="section-head">
+        <h2>Want something more personal?</h2>
+    </div>
+    <div class="card-grid">
+        <div class="promo-card">
+            <span class="promo-eyebrow">Personal video</span>
+            <h3>A video message from Henri</h3>
+            <p>A birthday wish, a motivational boost before your next race, a gift for a fellow athlete, or a fan message — recorded personally by Henri and delivered to your profile within 7 days.</p>
+            <a class="btn btn-primary" href="{{ url_for('main.video_message_request') }}">Request a video &middot; R{{ "%.0f"|format(video_price_cents / 100) }}</a>
+        </div>
+        <div class="promo-card">
+            <span class="promo-eyebrow">1:1 coaching</span>
+            <h3>Want more than a plan?</h3>
+            <p>Get training built around you, your race and your life, with Henri in your corner. Send a quick email — we've already written most of it for you, so just fill in the gaps.</p>
+            <a class="btn btn-primary"
+               href="mailto:{{ coach_email }}?subject=1:1%20Coaching%20Enquiry&body=Hi%20Henri%2C%0D%0A%0D%0AI%27d%20like%20to%20find%20out%20more%20about%201%3A1%20coaching.%0D%0A%0D%0AMy%20goal%3A%20%0D%0ARace%20I%27m%20preparing%20for%3A%20%0D%0AMy%20current%20plan%2Ftraining%3A%20%0D%0AWhat%20I%27m%20struggling%20with%3A%20%0D%0A%0D%0AThanks%2C%0D%0A{{ g.user['name']|urlencode }}">
+               Email Henri
+            </a>
+        </div>
+    </div>
 </section>
 {% endblock %}

@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 instance/*.db
+instance/video_uploads/
+instance/profile_photos/
 .env
 *.egg-info/
 .DS_Store

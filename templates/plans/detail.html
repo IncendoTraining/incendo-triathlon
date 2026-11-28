@@ -1,37 +1,66 @@
 {% extends "base.html" %}
 {% block title %}{{ plan['title'] }} — INCENDO Training{% endblock %}
+{% block body_class %}no-copy{% endblock %}
 {% block content %}
 <section class="plan-hero">
-    <p class="muted small plan-hero-tagline">{{ plan['tagline'] }}</p>
+    {% if plan['tagline'] %}<p class="muted small plan-hero-tagline">{{ plan['tagline'] }}</p>{% endif %}
     <h1>{{ plan['title'] }}</h1>
     <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['level'] or plan['discipline'] }}</p>
     <p>{{ plan['description'] }}</p>
-    {% if not added %}
-        <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
-            <button type="submit" class="btn btn-primary">Add to my profile</button>
+
+    {% if is_expired %}
+        <div class="flash flash-error" style="max-width:520px;">Your access to this plan has ended.</div>
+        {% if plan['price_cents'] > 0 %}
+            <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                <button type="submit" class="btn btn-primary">Renew — R{{ "%.2f"|format(plan['price_cents'] / 100) }}</button>
+            </form>
+        {% endif %}
+    {% elif not added %}
+        {% if plan['price_cents'] > 0 %}
+            <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                <button type="submit" class="btn btn-primary">Buy this plan — R{{ "%.2f"|format(plan['price_cents'] / 100) }}</button>
+            </form>
+            <p class="muted small" style="margin-top:8px;">Includes {{ plan['duration_weeks'] }} weeks of access from the day you buy it, plus a 2-week grace period.</p>
+        {% else %}
+            <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                <button type="submit" class="btn btn-primary">Add to my profile — free</button>
+            </form>
+        {% endif %}
+    {% elif added['status'] == 'paused' %}
+        <div class="flash" style="max-width:560px; background:var(--accent-soft); color:var(--accent-dark); border:1px solid var(--accent-soft);">
+            This plan is paused — another plan is currently your active one, so this one isn't shown on your dashboard. Your progress is saved.
+        </div>
+        <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}" style="margin-top:10px;">
+            <button type="submit" class="btn btn-primary">Make this my active plan</button>
         </form>
+        {% if plan['expires_at'] %}<p class="muted small" style="margin-top:8px;">Access until {{ plan['expires_at'][:10] }}.</p>{% endif %}
+    {% elif plan['expires_at'] %}
+        <p class="muted small">Your access runs until {{ plan['expires_at'][:10] }}.</p>
     {% endif %}
 </section>
+
+{% if locked %}
+<section class="plan-intro">
+    <div class="intro-grid">
+        <div>
+            <h3>What's included</h3>
+            <ul>{% for item in included_list %}<li>{{ item }}</li>{% endfor %}</ul>
+        </div>
+        {% if who_for_list %}
+        <div>
+            <h3>Who it's for</h3>
+            <ul>{% for item in who_for_list %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% if plan['who_not_for'] %}<p class="muted small" style="margin-top:12px;"><strong>Not for:</strong> {{ plan['who_not_for'] }}</p>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
 
 {% if plan['welcome_heading'] %}
 <section class="plan-intro">
     <h2>{{ plan['welcome_heading'] }}</h2>
     <p>{{ plan['welcome_body'] }}</p>
-
-    <div class="intro-grid">
-        {% if who_for_list %}
-        <div>
-            <h3>Who should use this</h3>
-            <ul>{% for item in who_for_list %}<li>{{ item }}</li>{% endfor %}</ul>
-        </div>
-        {% endif %}
-        {% if plan['who_not_for'] %}
-        <div>
-            <h3>Who this is not for</h3>
-            <p>{{ plan['who_not_for'] }}</p>
-        </div>
-        {% endif %}
-    </div>
 
     {% if effort_guide %}
     <h3>Effort guide</h3>
@@ -52,11 +81,22 @@
 </section>
 {% endif %}
 
+{% if locked and weeks %}
+<section class="plan-intro" style="text-align:center;">
+    <h2>Free sample</h2>
+    <p class="muted">A look at {{ "week 1" if weeks|length == 1 else "the first week and a peak-training week" }} from this plan.</p>
+</section>
+{% endif %}
+
 {% for week in weeks %}
 <section class="week-block" id="week-{{ week['week_number'] }}">
-    <h2>Week {{ week['week_number'] }}{% if week['focus'] %} &mdash; {{ week['focus'] }}{% endif %}</h2>
+    <h2>
+        Week {{ week['week_number'] }}{% if week['focus'] %} &mdash; {{ week['focus'] }}{% endif %}
+        {% if is_sample %}<span class="tag tag-accent" style="text-transform:uppercase; vertical-align:middle;">Sample</span>{% endif %}
+    </h2>
     {% if week['intro_body'] %}<p class="week-intro">{{ week['intro_body'] }}</p>{% endif %}
 
+    <div class="workout-table-scroll">
     <table class="workout-table">
         <thead>
             <tr><th></th><th>Day</th><th>Discipline</th><th>Session</th><th>Session details</th></tr>
@@ -73,16 +113,27 @@
                     {% endif %}
                 </td>
                 <td>{{ days[w['day_of_week']] }}</td>
-                <td><span class="tag">{{ w['discipline'] }}</span></td>
+                <td><span class="tag">{{ w['discipline']|discipline_icon }} {{ w['discipline'] }}</span></td>
                 <td>{{ w['title'] }}</td>
                 <td class="session-details">
                     {% if w['description'] %}<p>{{ w['description'] }}</p>{% endif %}
                     {% if w['coach_cue'] %}<p class="coach-cue"><strong>Coach's cue:</strong> {{ w['coach_cue'] }}</p>{% endif %}
+                    {% if added %}
+                        {% set existing_note = session_notes_by_workout.get(w['id']) %}
+                        <details class="session-note-details" {{ 'open' if existing_note }}>
+                            <summary class="muted small">{{ 'Edit my note' if existing_note else '+ Add a note' }}</summary>
+                            <form method="post" action="{{ url_for('main.save_session_note', workout_id=w['id']) }}" class="session-note-form">
+                                <textarea name="note" rows="2" maxlength="500" placeholder="Add a personal note about this session&hellip;">{{ existing_note or '' }}</textarea>
+                                <button type="submit" class="btn btn-ghost btn-small">Save note</button>
+                            </form>
+                        </details>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
+    </div>
 
     {% if week['nutrition_note'] or week['recovery_note'] or week['coaching_lesson'] %}
     <div class="week-footer">
@@ -100,7 +151,19 @@
 </section>
 {% endfor %}
 
-{% if plan['after_plan_heading'] %}
+{% if locked %}
+<section class="plan-intro" style="text-align:center;">
+    <h2>{{ "The remaining weeks are locked" if weeks else "Week-by-week training is locked" }}</h2>
+    <p class="muted">{{ "Buy this plan to unlock all " ~ plan['duration_weeks'] ~ " weeks." if plan['price_cents'] > 0 else "Add this plan to your profile to unlock the full week-by-week schedule." }}</p>
+    <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}" style="margin-top:16px;">
+        <button type="submit" class="btn btn-primary">
+            {{ ("Buy this plan — R%.2f"|format(plan['price_cents'] / 100)) if plan['price_cents'] > 0 else "Add to my profile — free" }}
+        </button>
+    </form>
+</section>
+{% endif %}
+
+{% if plan['after_plan_heading'] and not locked %}
 <section class="plan-outro">
     <h2>{{ plan['after_plan_heading'] }}</h2>
     <p>{{ plan['after_plan_body'] }}</p>

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}My Profile — INCENDO Training{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>My profile</h1>
+</section>
+
+<div class="profile-layout">
+    <div class="profile-main">
+
+        <section class="profile-section">
+            <h2>My plans</h2>
+            {% if my_plans %}
+                <div class="card-grid">
+                {% for plan in my_plans %}
+                    <div class="plan-card">
+                        <a href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}" style="color:inherit; text-decoration:none;">
+                            <div class="plan-card-head">
+                                <h3>{{ plan['title'] }}</h3>
+                                {% if plan['status'] == 'active' %}
+                                    <span class="tag tag-accent">Active</span>
+                                {% elif plan['status'] == 'paused' %}
+                                    <span class="tag">Paused</span>
+                                {% endif %}
+                            </div>
+                            <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['discipline'] }}</p>
+                            {% set pct = (plan['completed_workouts'] / plan['total_workouts'] * 100) if plan['total_workouts'] else 0 %}
+                            <div class="progress-bar"><div class="progress-fill" style="width: {{ pct|round(0, 'floor') }}%"></div></div>
+                            <p class="muted small">{{ plan['completed_workouts'] }} / {{ plan['total_workouts'] }} workouts complete</p>
+                            {% if plan['status'] == 'expired' %}
+                                <p class="muted small" style="color:var(--error);">Access ended</p>
+                            {% elif plan['expires_at'] %}
+                                <p class="muted small">Access until {{ plan['expires_at'][:10] }}</p>
+                            {% endif %}
+                        </a>
+                        {% if plan['status'] == 'paused' %}
+                            <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}" style="margin-top:10px;">
+                                <button type="submit" class="btn btn-ghost btn-small">Make this my active plan</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">You haven't added any plans yet. <a href="{{ url_for('main.plan_library') }}">Browse the library</a>.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-section">
+            <h2>My session notes</h2>
+            {% if session_notes %}
+                <ul class="qa-list">
+                {% for n in session_notes %}
+                    <li>
+                        <p class="qa-meta">{{ n['plan_title'] }} &middot; Week {{ n['week_number'] }} &middot; {{ n['discipline'] }} &middot; {{ n['workout_title'] }}</p>
+                        <p class="qa-question">{{ n['note'] }}</p>
+                        <a class="muted small" href="{{ url_for('main.plan_detail', plan_id=n['plan_id']) }}#week-{{ n['week_number'] }}">View session &rarr;</a>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No session notes yet. Add one from any session in your plan.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-section">
+            <h2>My questions to Henri</h2>
+            <p class="muted small" style="margin-top:-10px;">Questions shown here disappear from this page after {{ question_visibility_days }} days (Henri still has them).</p>
+            {% if my_questions %}
+                <ul class="qa-list">
+                {% for q in my_questions %}
+                    <li>
+                        {% if q['topic'] %}<span class="tag" style="margin-bottom:8px;">{{ q['topic'] }}</span>{% endif %}
+                        <p class="qa-question">{{ q['question_text'] }}</p>
+                        {% if q['answer_body'] %}
+                            <p class="qa-answer"><strong>Henri:</strong> {{ q['answer_body'] }}</p>
+                        {% else %}
+                            <p class="muted small">Awaiting Henri's reply&hellip;</p>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No recent questions. <a href="{{ url_for('main.ask_henri') }}">Ask Henri something</a>.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-section">
+            <h2>My videos</h2>
+            <div class="card-actions" style="margin-bottom:20px;">
+                <a class="btn btn-ghost" href="{{ url_for('main.video_message_request') }}">Request a new video</a>
+            </div>
+            {% if video_orders %}
+                <ul class="qa-list">
+                {% for o in video_orders %}
+                    <li>
+                        <span class="tag" style="margin-bottom:8px;">{{ o['occasion'] }}</span>
+                        {% if o['recipient_name'] %}<p class="muted small">For: {{ o['recipient_name'] }}</p>{% endif %}
+                        <p class="qa-question">{{ o['message_brief'] }}</p>
+                        {% if o['status'] == 'awaiting_payment' %}
+                            <p class="muted small">Awaiting payment.</p>
+                        {% elif o['status'] == 'paid' %}
+                            <p class="muted small">Henri's on it — expect your video within 7 days (by {{ o['due_at'][:10] if o['due_at'] else 'soon' }}).</p>
+                        {% elif o['status'] == 'in_progress' %}
+                            <p class="muted small">In progress.</p>
+                        {% elif o['status'] == 'delivered' %}
+                            <p class="qa-answer" style="margin-bottom:10px;"><strong>Your video is ready!</strong></p>
+                            <a class="btn btn-ghost" href="{{ url_for('main.download_video', order_id=o['id']) }}">Download video</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">You haven't requested a personal video yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-section">
+            <h2>Add to home screen</h2>
+            <details class="a2hs-details a2hs-details-plain">
+                <summary>
+                    <p class="muted">Get one-tap access to INCENDO Training like a regular app — no app store needed. Tap to see how.</p>
+                </summary>
+                <div class="a2hs-details-body">
+                    {% include "_add_to_home_screen.html" %}
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <div class="profile-sidebar">
+        <section class="profile-section">
+            <h2>Settings</h2>
+
+            <div class="profile-photo-block">
+                {% if g.user['profile_photo_filename'] %}
+                    <img class="profile-photo-preview" src="{{ url_for('main.profile_photo', user_id=g.user['id']) }}" alt="">
+                {% else %}
+                    <span class="profile-photo-preview profile-photo-placeholder">{{ g.user['name'][0]|upper }}</span>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="form_action" value="upload_photo">
+                    <label class="form-label" for="profile_photo">Profile picture</label>
+                    <input type="file" id="profile_photo" name="profile_photo" accept="image/png,image/jpeg,image/webp">
+                    <button type="submit" class="btn btn-ghost" style="margin-top:12px;">Upload</button>
+                </form>
+            </div>
+
+            <form method="post" style="margin-top:24px;">
+                <input type="hidden" name="form_action" value="update_name">
+                <label class="form-label" for="name">Name</label>
+                <input type="text" id="name" name="name" value="{{ g.user['name'] }}" required>
+                <button type="submit" class="btn btn-ghost" style="margin-top:12px;">Save name</button>
+            </form>
+
+            <p class="muted small" style="margin-top:24px; margin-bottom:4px;">Email</p>
+            <p>{{ g.user['email'] }}</p>
+
+            <form method="post" style="margin-top:20px;">
+                <input type="hidden" name="form_action" value="change_password">
+                <label class="form-label" for="current_password">Current password</label>
+                <input type="password" id="current_password" name="current_password" required>
+
+                <label class="form-label" for="new_password" style="margin-top:14px;">New password</label>
+                <input type="password" id="new_password" name="new_password" required minlength="8">
+
+                <label class="form-label" for="confirm_new_password" style="margin-top:14px;">Confirm new password</label>
+                <input type="password" id="confirm_new_password" name="confirm_new_password" required minlength="8">
+
+                <button type="submit" class="btn btn-ghost" style="margin-top:14px;">Change password</button>
+            </form>
+
+            <a class="btn btn-ghost btn-block" style="margin-top:24px; text-align:center;" href="{{ url_for('auth.logout') }}">Log out</a>
+        </section>
+    </div>
+</div>
+{% endblock %}

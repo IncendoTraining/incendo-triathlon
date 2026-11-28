@@ -73,6 +73,79 @@ a:hover { text-decoration: underline; }
 }
 .main-nav .cta:hover { background: var(--accent-dark); color: #fff; }
 
+.nav-profile { display: flex; align-items: center; gap: 8px; }
+.nav-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.nav-avatar-placeholder {
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+/* Below the bottom-nav breakpoint, logged-in members navigate via the fixed
+   footer tab bar instead — the top nav's link list is hidden there (the logo
+   stays, and the bottom bar covers Dashboard/Plans/Tips/Ask Henri/Profile;
+   Log out moved onto the profile page so it's still reachable). Logged-out
+   visitors get no "has-bottom-nav" body class, so their top-nav Log in /
+   Start free links are unaffected at any width. */
+@media (max-width: 900px) {
+    .has-bottom-nav .main-nav { display: none; }
+}
+
+.bottom-nav {
+    display: none;
+}
+@media (max-width: 900px) {
+    .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        background: var(--dark);
+        border-top: 1px solid var(--dark-border);
+        padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .has-bottom-nav { padding-bottom: 64px; }
+    .has-bottom-nav main.container { padding-bottom: 24px; }
+}
+.bottom-nav a {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px 10px;
+    color: var(--text-muted-on-dark);
+    text-align: center;
+}
+.bottom-nav a:hover { color: var(--text-muted-on-dark); text-decoration: none; }
+.bottom-nav a span {
+    font-size: 0.64rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1;
+}
+.bottom-nav a svg { flex-shrink: 0; }
+.bottom-nav-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.bottom-nav-active { color: var(--accent) !important; }
+
 main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 
 .hero {
@@ -172,9 +245,27 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 }
 .plan-card:hover { border-color: var(--accent); text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
 .plan-card h3, .tip-card h3 { margin-top: 8px; margin-bottom: 6px; color: var(--text); font-weight: 700; }
+.plan-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-card-head h3 { margin: 8px 0 0; }
+
+.tip-video {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 16:9 */
+    margin-top: 14px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--dark);
+}
+.tip-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.learn-videos { margin-bottom: 36px; }
+.learn-channel-embed { max-width: 720px; margin-top: 0; }
 
 .tag {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.6px;
@@ -185,6 +276,15 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
     border-radius: 999px;
 }
 .tag-accent { background: var(--accent); color: #fff; }
+
+.discipline-icon { flex-shrink: 0; }
+h3 .discipline-icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    margin-right: 2px;
+    color: var(--accent);
+}
 
 .muted { color: var(--text-muted); }
 .small { font-size: 0.85rem; }
@@ -200,9 +300,36 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 
 .card-actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
 
+.signup-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: start;
+}
+.signup-benefits h1 { border-bottom: none; margin-bottom: 6px; }
+.benefit-list { list-style: none; padding: 0; margin: 28px 0 0; }
+.benefit-list li { display: flex; gap: 16px; margin-bottom: 24px; }
+.benefit-icon {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+}
+.benefit-list h3 { margin: 0 0 4px; color: var(--text); font-weight: 700; }
+.benefit-list p { margin: 0; }
+
+@media (max-width: 800px) {
+    .signup-layout { grid-template-columns: 1fr; gap: 36px; }
+}
+
+.auth-form-center { max-width: 420px; margin: 0 auto; }
+
 .auth-form {
     max-width: 420px;
-    margin: 0 auto;
+    margin: 0;
     background: var(--light);
     border: 1px solid var(--border);
     border-top: 4px solid var(--accent);
@@ -242,9 +369,76 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 .qa-answer { margin: 0; color: var(--text-muted); }
 .qa-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
 
-.ask-form { margin-bottom: 40px; }
+.ask-form { margin-bottom: 0; }
 .ask-form textarea { margin-bottom: 12px; }
 .form-label { display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text); }
+
+/* --- Ask Henri promo card (used on both the Ask Henri page and the dashboard) --- */
+.ask-henri-card {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 32px;
+}
+.ask-henri-icon {
+    width: 56px; height: 56px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 800;
+    margin-bottom: 16px;
+}
+.ask-henri-heading { border-bottom: none; margin-bottom: 10px; text-transform: none; letter-spacing: 0; font-size: 1.6rem; }
+.ask-henri-sub { color: var(--text-muted); max-width: 620px; margin-bottom: 20px; }
+.credit-strip { margin-bottom: 20px; }
+
+.topic-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.topic-chip {
+    display: inline-flex; align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer;
+}
+.topic-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.topic-chip:has(input:checked) { background: var(--dark); border-color: var(--dark); color: #fff; }
+.topic-chip:hover { border-color: var(--accent); }
+
+.buy-questions { margin-bottom: 40px; }
+
+/* --- Promo cards (dashboard: personal video / 1:1 coaching) --- */
+.promo-card {
+    background: linear-gradient(160deg, var(--accent-soft) 0%, var(--light) 60%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+}
+.promo-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 8px; display: block; }
+.promo-card h3 { color: var(--dark); text-transform: uppercase; letter-spacing: 0.3px; font-size: 1.25rem; margin-bottom: 10px; }
+.promo-card p { color: var(--text-muted); margin-bottom: 18px; }
+.promo-price { font-weight: 700; color: var(--dark); }
+
+/* --- Today's session card --- */
+.today-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+}
+.today-card .tag-accent { margin-bottom: 10px; }
+.today-card h3 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: 1.3rem; margin: 6px 0 10px; }
+.today-card p { color: var(--text-muted); margin: 0 0 6px; }
+.today-card .coach-cue { color: var(--accent-dark) !important; }
+.today-card .card-actions { margin-top: 18px; }
 
 .filter-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
 .chip {
@@ -288,8 +482,16 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 
 .week-block { margin-bottom: 44px; }
 .week-intro { color: var(--text-muted); margin-top: -6px; margin-bottom: 16px; }
-.workout-table { width: 100%; border-collapse: collapse; background: var(--light); border: 1px solid var(--border); }
+.workout-table-scroll { overflow-x: auto; border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+.workout-table { width: 100%; min-width: 640px; border-collapse: collapse; background: var(--light); border: none; }
 .workout-table th, .workout-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: top; }
+.workout-table th:first-child, .workout-table td:first-child { width: 36px; }
+.workout-table th:nth-child(2), .workout-table td:nth-child(2) { width: 92px; }
+.workout-table th:nth-child(3), .workout-table td:nth-child(3) { width: 110px; }
+
+@media (max-width: 700px) {
+    .workout-table-scroll { border-left: none; border-right: none; border-radius: 0; margin: 0 -20px; width: calc(100% + 40px); }
+}
 .workout-table th { background: var(--dark); color: #fff; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; }
 .workout-table tr.done { background: var(--surface); opacity: 0.65; }
 .workout-table tr.done td:nth-child(4) { text-decoration: line-through; }
@@ -297,6 +499,20 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 .session-details p:last-child { margin-bottom: 0; }
 .coach-cue { color: var(--accent-dark) !important; }
 .coach-cue strong { color: inherit; }
+
+.session-note-details { margin-top: 10px; }
+.session-note-details summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+.session-note-form { margin-top: 8px; }
+.session-note-form textarea {
+    width: 100%;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font);
+    margin-bottom: 8px;
+}
+.btn-small { padding: 7px 16px; font-size: 0.72rem; }
 
 .week-footer {
     display: grid;
@@ -328,3 +544,128 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 }
 
 form { margin: 0; }
+
+/* --- Add to home screen --- */
+.a2hs-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+}
+.a2hs-card h3 { text-transform: none; letter-spacing: 0; font-size: 1.15rem; margin-bottom: 4px; }
+.a2hs-dismiss {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: transparent;
+    border: none;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.a2hs-dismiss:hover { color: var(--accent); }
+.a2hs-instructions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    margin-top: 16px;
+}
+.a2hs-platform h4 { color: var(--dark); text-transform: none; letter-spacing: 0; font-size: 0.95rem; margin-bottom: 8px; }
+.a2hs-platform ol { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; }
+.a2hs-platform li { margin-bottom: 6px; }
+
+.a2hs-details summary {
+    list-style: none;
+    cursor: pointer;
+    padding-right: 36px; /* clear the × dismiss button */
+    position: relative;
+}
+.a2hs-details summary::-webkit-details-marker { display: none; }
+.a2hs-details summary::after {
+    content: "+";
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--accent);
+    transition: transform 0.15s ease;
+}
+.a2hs-details[open] summary::after { content: "\2212"; } /* minus sign when expanded */
+.a2hs-details summary:hover h3,
+.a2hs-details summary:hover p { color: var(--accent); }
+.a2hs-details summary p:last-child { margin-bottom: 0; }
+.a2hs-details-body { margin-top: 6px; }
+
+.a2hs-details-plain summary { padding-right: 28px; }
+.a2hs-details-plain summary::after { font-size: 1.1rem; }
+
+/* --- Profile page --- */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 40px;
+    align-items: start;
+}
+.profile-section { margin-bottom: 36px; }
+.profile-section h2 { font-size: 1.2rem; }
+.profile-sidebar .profile-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+}
+.profile-sidebar form label.form-label { margin-top: 0; }
+.profile-sidebar input[type="text"],
+.profile-sidebar input[type="password"],
+.profile-sidebar input[type="file"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    background: var(--light);
+}
+.profile-photo-block { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.profile-photo-preview {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+}
+.profile-photo-placeholder {
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+@media (max-width: 860px) {
+    .profile-layout { grid-template-columns: 1fr; }
+}
+
+/* --- Plan content protection ---
+   A reasonable deterrent against casual copy/paste or printing of paid plan
+   content, not real DRM (not possible in a browser): blocks text selection,
+   right-click, and renders the page blank when printed. A determined user
+   could still screenshot the page. */
+body.no-copy {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+}
+@media print {
+    body.no-copy main.container { display: none; }
+    body.no-copy::after {
+        content: "This content is for online viewing only and is not available to print or download.";
+        display: block;
+        padding: 60px;
+        font-family: sans-serif;
+        text-align: center;
+    }
+}

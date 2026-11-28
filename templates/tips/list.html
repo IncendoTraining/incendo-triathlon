@@ -1,8 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Training Tips — INCENDO Training{% endblock %}
+{% block title %}Learn — INCENDO Training{% endblock %}
 {% block content %}
 <section class="page-head">
-    <h1>Training advice &amp; tips</h1>
+    <h1>Learn</h1>
+    <p class="muted">Training advice, tips and videos from Henri.</p>
+</section>
+
+<section class="learn-videos">
+    <div class="section-head">
+        <h2>My videos</h2>
+    </div>
+    {% if youtube_embed_src %}
+        <div class="tip-video learn-channel-embed">
+            <iframe src="{{ youtube_embed_src }}" title="INCENDO Training videos" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen loading="lazy"></iframe>
+        </div>
+    {% else %}
+        <p class="muted">Henri's YouTube videos will show up here once the channel is connected.</p>
+    {% endif %}
 </section>
 
 <div class="filter-row">
@@ -18,6 +34,14 @@
         <span class="tag">{{ tip['category'] }}</span>
         <h3>{{ tip['title'] }}</h3>
         <p>{{ tip['body'] }}</p>
+        {% set embed_url = tip['video_url']|youtube_embed if tip['video_url'] else None %}
+        {% if embed_url %}
+            <div class="tip-video">
+                <iframe src="{{ embed_url }}" title="{{ tip['title'] }}" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen loading="lazy"></iframe>
+            </div>
+        {% endif %}
     </div>
 {% else %}
     <p class="muted">No tips yet.</p>

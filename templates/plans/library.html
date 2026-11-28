@@ -9,18 +9,34 @@
 <div class="card-grid">
 {% for plan in plans %}
     <div class="plan-card">
-        {% if plan['is_starter_plan'] %}<span class="tag tag-accent">Free starter plan</span>{% endif %}
+        {% if plan['is_starter_plan'] %}
+            <span class="tag tag-accent">Free starter plan</span>
+        {% elif plan['price_cents'] > 0 %}
+            <span class="tag">R{{ "%.2f"|format(plan['price_cents'] / 100) }}</span>
+        {% endif %}
         <h3>{{ plan['title'] }}</h3>
         <p class="muted">{{ plan['duration_weeks'] }} weeks &middot; {{ plan['level'] or plan['discipline'] }}</p>
         <p>{{ plan['description'] }}</p>
         <div class="card-actions">
             <a class="btn btn-ghost" href="{{ url_for('main.plan_detail', plan_id=plan['id']) }}">View plan</a>
-            {% if not plan['added'] %}
+            {% if plan['user_status'] == 'expired' %}
+                <span class="muted small">Access ended</span>
+            {% elif not plan['added'] %}
+                {% if plan['price_cents'] > 0 %}
+                    <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                        <button type="submit" class="btn btn-primary">Buy — R{{ "%.2f"|format(plan['price_cents'] / 100) }}</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
+                        <button type="submit" class="btn btn-primary">Add to profile</button>
+                    </form>
+                {% endif %}
+            {% elif plan['user_status'] == 'paused' %}
                 <form method="post" action="{{ url_for('main.add_plan', plan_id=plan['id']) }}">
-                    <button type="submit" class="btn btn-primary">Add to profile</button>
+                    <button type="submit" class="btn btn-ghost btn-small">Paused &middot; make active</button>
                 </form>
             {% else %}
-                <span class="muted small">&check; Added</span>
+                <span class="muted small">&check; Active</span>
             {% endif %}
         </div>
     </div>

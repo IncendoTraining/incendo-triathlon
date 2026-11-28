@@ -17,6 +17,7 @@
 {% for q in questions %}
     <li>
         <p class="qa-meta">{{ q['user_name'] }} &middot; {{ q['user_email'] }} &middot; {{ q['created_at'] }}</p>
+        {% if q['topic'] %}<span class="tag" style="margin-bottom:8px;">{{ q['topic'] }}</span>{% endif %}
         <p class="qa-question">{{ q['question_text'] }}</p>
         {% if q['answer_body'] %}
             <p class="qa-answer"><strong>Your reply:</strong> {{ q['answer_body'] }}</p>

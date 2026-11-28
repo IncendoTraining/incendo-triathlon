@@ -123,8 +123,8 @@ def _seed_placeholder_full_plan(cur):
 
     cur.execute(
         """INSERT INTO training_plans
-           (title, description, discipline, duration_weeks, level, is_starter_plan, is_free)
-           VALUES (?, ?, ?, ?, ?, 0, 0)""",
+           (title, description, discipline, duration_weeks, level, is_starter_plan, is_free, price_cents)
+           VALUES (?, ?, ?, ?, ?, 0, 0, ?)""",
         (
             "Ironman Full Build — 16 Week (sample)",
             "Placeholder structure for a full Ironman build, progressing from base to peak to "
@@ -133,6 +133,7 @@ def _seed_placeholder_full_plan(cur):
             "Ironman Triathlon",
             16,
             "Intermediate",
+            90000,  # R900.00
         ),
     )
     plan_id = cur.lastrowid
@@ -170,15 +171,31 @@ def _seed_tips(cur):
     cur.execute("SELECT COUNT(*) FROM tips")
     if cur.fetchone()[0] > 0:
         return
+    # video_url is optional — leave as None until Henri supplies real links from the
+    # INCENDO Training YouTube channel; the tip card embeds it automatically when present.
     tips = [
-        ("Nutrition", "Fuel before you're hungry", "On the bike, start eating within the first 20 minutes. Waiting until you feel hunger or fatigue means you're already behind."),
-        ("Swim", "Relax your hands", "A tense, clawed hand creates drag. Keep your fingers loose with a slight gap — your forearm does the catching, not your fingers."),
-        ("Run", "Practice your race-day nutrition on long runs", "Never try anything new on race day. Use your long runs to rehearse exactly what you'll eat and drink during the marathon leg."),
-        ("Mindset", "Break the race into segments", "An Ironman is less overwhelming in pieces. Focus on finishing the swim, then the next aid station, then the next lap — not the full distance at once."),
-        ("Recovery", "Sleep is your biggest recovery tool", "No supplement or recovery boot replaces consistent sleep. Prioritize 7-9 hours, especially after key sessions."),
+        ("Nutrition", "Fuel before you're hungry", "On the bike, start eating within the first 20 minutes. Waiting until you feel hunger or fatigue means you're already behind.", None),
+        ("Swim", "Relax your hands", "A tense, clawed hand creates drag. Keep your fingers loose with a slight gap — your forearm does the catching, not your fingers.", None),
+        ("Run", "Practice your race-day nutrition on long runs", "Never try anything new on race day. Use your long runs to rehearse exactly what you'll eat and drink during the marathon leg.", None),
+        ("Mindset", "Break the race into segments", "An Ironman is less overwhelming in pieces. Focus on finishing the swim, then the next aid station, then the next lap — not the full distance at once.", None),
+        ("Recovery", "Sleep is your biggest recovery tool", "No supplement or recovery boot replaces consistent sleep. Prioritize 7-9 hours, especially after key sessions.", None),
+        ("Swim", "Bilateral breathing builds balance", "Practising breathing on both sides — even if race day you'll breathe to your stronger side — keeps your stroke symmetrical and stops you drifting off course in open water.", None),
+        ("Swim", "Sight every 6-8 strokes in open water", "Lift your eyes just above the waterline for a quick look, then drop back into your stroke. Sighting too often wastes energy; too rarely and you swim off line.", None),
+        ("Bike", "Pedal in circles, not just down", "Focus on pulling up and through the back of the stroke, not just mashing down. A smoother, rounder pedal stroke saves your legs for the run.", None),
+        ("Bike", "Keep your long rides mostly easy", "Long rides build your aerobic engine, not your top speed. If you can't hold a conversation, you're going too hard for the gains you're actually after.", None),
+        ("Bike", "Practice drinking without slowing down", "Reaching for your bottle shouldn't break your rhythm. Rehearse it on easy rides until you can drink, look up and stay steady without wobbling.", None),
+        ("Run", "Run off the bike regularly", "Brick runs teach your legs what race day actually feels like. Even a short 10-15 minute jog straight after a ride is worth more than an isolated run session.", None),
+        ("Run", "Cadence over stride length", "Aim for quick, light steps rather than long, reaching strides. A higher cadence usually means less impact and less risk of injury over a long race.", None),
+        ("Nutrition", "Practice your gut, not just your legs", "Your stomach needs training too. Test every gel, drink and bar you plan to use on race day during long sessions — never for the first time on race morning.", None),
+        ("Nutrition", "Hydrate before you're thirsty", "Thirst is a lagging indicator. In hot conditions, sip consistently from the start of a session rather than waiting until your mouth feels dry.", None),
+        ("Recovery", "An easy day should actually feel easy", "If every session feels hard, nothing gets the chance to adapt. Protect your easy days as fiercely as your hard ones — that contrast is what makes you faster.", None),
+        ("Recovery", "Watch your resting heart rate", "A resting heart rate that's noticeably higher than normal for a few mornings in a row is often the first sign you need an easier week, not a harder one.", None),
+        ("Mindset", "Control the controllables", "You can't control the weather, the field or a flat tyre. Focus your energy on pacing, fuelling and attitude — the things that are actually in your hands.", None),
+        ("Mindset", "Write down your 'why'", "On the days when motivation is low, a clear reason for why you signed up in the first place is often what gets you out the door.", None),
+        ("Mindset", "Rehearse your race morning", "Know exactly what you'll eat, wear and do in the hours before the gun goes. A familiar routine quiets race-day nerves better than anything else.", None),
     ]
-    cur.executemany("INSERT INTO tips (category, title, body) VALUES (?, ?, ?)", tips)
-    print("Seeded 5 placeholder training tips.")
+    cur.executemany("INSERT INTO tips (category, title, body, video_url) VALUES (?, ?, ?, ?)", tips)
+    print(f"Seeded {len(tips)} training tips.")
 
 
 if __name__ == "__main__":
