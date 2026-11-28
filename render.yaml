@@ -2,7 +2,7 @@ services:
   - type: web
     name: incendo-triathlon
     runtime: python
-    plan: free
+    plan: starter
     buildCommand: "pip install -r requirements.txt"
     startCommand: "flask --app app init-db && python3 seed.py && gunicorn --bind 0.0.0.0:$PORT app:app"
     envVars:
