@@ -600,12 +600,12 @@ _ICON_WRAP = (
 )
 
 DISCIPLINE_ICONS = {
-    # Swim: water waves
+    # Swim: water waves (Lucide "waves", MIT/ISC-licensed — matches our
+    # stroke-based icon style so it was adopted as-is)
     "Swim": _ICON_WRAP.format(
-        '<path d="M2 17c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/>'
-        '<path d="M2 12c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/>'
-        '<circle cx="18" cy="5" r="1.6" fill="currentColor" stroke="none"/>'
-        '<path d="M8 8l4-2.5 3 2 3-1.5" />'
+        '<path d="M2 6c.6-.5 1.2-1 2.5-1 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 1.3 0 1.9-.5 2.5-1"/>'
+        '<path d="M2 12c.6-.5 1.2-1 2.5-1 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 1.3 0 1.9-.5 2.5-1"/>'
+        '<path d="M2 18c.6-.5 1.2-1 2.5-1 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 1.3 0 1.9-.5 2.5-1"/>'
     ),
     # Bike: wheels + frame
     "Bike": _ICON_WRAP.format(
@@ -615,12 +615,13 @@ DISCIPLINE_ICONS = {
         '<path d="M10 8l3-4h3"/>'
         '<path d="M7 17.5h11"/>'
     ),
-    # Run: running figure
+    # Run: running figure (redrawn — clearer stride and arm positions than
+    # the original so it still reads at 16-20px)
     "Run": _ICON_WRAP.format(
-        '<circle cx="14.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/>'
-        '<path d="M10 20l2.5-4.5-1.5-4 3-2.5 1 3 3.5 1.5"/>'
-        '<path d="M8 13.5l2.5 1 2-3"/>'
-        '<path d="M7 20l3.5-3.5"/>'
+        '<circle cx="14" cy="4" r="1.7" fill="currentColor" stroke="none"/>'
+        '<path d="M9.5 20l2-5-1.3-4.3 3-2.2 1.3 3.3 4 1.4"/>'
+        '<path d="M7.5 14l2.7 1 2-3.8"/>'
+        '<path d="M6.5 20l3.5-4"/>'
     ),
     # Strength: dumbbell
     "Strength": _ICON_WRAP.format(
@@ -628,25 +629,31 @@ DISCIPLINE_ICONS = {
         '<path d="M4 10.5v3M20 10.5v3"/>'
         '<path d="M6.5 12h11"/>'
     ),
-    # Recover: gentle leaf/calm mark
+    # Recover: leaf (Lucide "leaf", MIT/ISC-licensed — reads more clearly as
+    # calm/recovery than the original thin generic curve)
     "Recover": _ICON_WRAP.format(
-        '<path d="M5 19c7 0 12-5 12-13-8 0-13 5-13 13"/>'
-        '<path d="M5 19c1.5-3.5 4-6.5 8-8.5"/>'
+        '<path d="M5 21c0-9 5-15 14-15 0 9-5 15-14 15z"/>'
+        '<path d="M5 21c2-5 5.5-9 10-11.5"/>'
     ),
     # Race: checkered flag
     "Race": _ICON_WRAP.format(
         '<path d="M5 3v18"/>'
         '<path d="M5 4h5l1.5 1.5H17l-1 2.5 1 2.5h-6l-1.5-1.5H5z"/>'
     ),
-    # Rest: crescent moon
+    # Rest: crescent moon (Lucide "moon", MIT/ISC-licensed — cleaner, more
+    # legible crescent than the original at small sizes)
     "Rest": _ICON_WRAP.format(
-        '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>'
+        '<path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a7 7 0 0 0 10.8 10.8z"/>'
     ),
-    # Brick: two stacked bricks (bike-to-run transition)
+    # Brick: wheel+frame with a motion arrow (bike-to-run transition) — a
+    # literal two-figure scene collapsed into noise at 16-20px, so this
+    # keeps one clear glyph (bike) plus a directional cue instead
     "Brick": _ICON_WRAP.format(
-        '<rect x="3.5" y="5" width="8" height="5.5" rx="1"/>'
-        '<rect x="12.5" y="13.5" width="8" height="5.5" rx="1"/>'
-        '<path d="M11.5 7.5h3M9 16h-3"/>'
+        '<circle cx="5.5" cy="17.5" r="3.3"/>'
+        '<path d="M5.5 17.5L9 10h3"/>'
+        '<path d="M9 10l1.6-2.2h2"/>'
+        '<path d="M12.5 17.5h3"/>'
+        '<path d="M16.5 13.5l3 4-3 4"/>'
     ),
     # None: blank calendar day
     "None": _ICON_WRAP.format(

@@ -88,8 +88,22 @@
 </section>
 {% endif %}
 
+{% if weeks|length > 1 %}
+<div class="week-tabs-wrap">
+    <div class="week-tabs-row" role="tablist" aria-label="Select week">
+        {% for week in weeks %}
+        <button type="button" class="week-tab" data-week-tab="{{ week['week_number'] }}" role="tab"
+                aria-selected="{{ 'true' if loop.first else 'false' }}">
+            <span class="week-tab-num">{{ week['week_number'] }}</span>
+            <span class="week-tab-label">Week</span>
+        </button>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 {% for week in weeks %}
-<section class="week-block" id="week-{{ week['week_number'] }}">
+<section class="week-block" id="week-{{ week['week_number'] }}" data-week-panel="{{ week['week_number'] }}">
     <h2>
         Week {{ week['week_number'] }}{% if week['focus'] %} &mdash; {{ week['focus'] }}{% endif %}
         {% if is_sample %}<span class="tag tag-accent" style="text-transform:uppercase; vertical-align:middle;">Sample</span>{% endif %}
@@ -161,5 +175,59 @@
         <p class="disclaimer">{{ plan['disclaimer'] }}</p>
     {% endif %}
 </section>
+{% endif %}
+
+{% if weeks|length > 1 %}
+<script>
+(function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-week-tab]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-week-panel]'));
+    if (!tabs.length || !panels.length) return;
+
+    function setActive(weekNumber, scrollTab) {
+        tabs.forEach(function (tab) {
+            var isActive = tab.getAttribute('data-week-tab') === String(weekNumber);
+            tab.classList.toggle('active', isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            if (isActive && scrollTab) {
+                tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        });
+        panels.forEach(function (panel) {
+            panel.classList.toggle('active', panel.getAttribute('data-week-panel') === String(weekNumber));
+        });
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var weekNumber = tab.getAttribute('data-week-tab');
+            setActive(weekNumber, true);
+            var panel = document.getElementById('week-' + weekNumber);
+            if (panel) {
+                var headerOffset = 72;
+                var top = panel.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
+            if (history.replaceState) {
+                history.replaceState(null, '', '#week-' + weekNumber);
+            }
+        });
+    });
+
+    // Default to the week named in the URL hash (e.g. arriving from a day's
+    // "View in plan" link), otherwise the first week.
+    var hashMatch = window.location.hash.match(/^#week-(\d+)/);
+    var initialWeek = hashMatch ? hashMatch[1] : tabs[0].getAttribute('data-week-tab');
+    setActive(initialWeek, true);
+    if (hashMatch) {
+        var target = document.getElementById('week-' + initialWeek);
+        if (target) {
+            setTimeout(function () {
+                target.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }, 0);
+        }
+    }
+})();
+</script>
 {% endif %}
 {% endblock %}

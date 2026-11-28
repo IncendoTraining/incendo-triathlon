@@ -27,6 +27,35 @@ body {
     background: var(--light);
     color: var(--text);
     line-height: 1.55;
+    /* A same-origin full-page navigation is still just a server round-trip
+       (no single-page app here), so without help it reads as "a website
+       loading": a tap does nothing for a beat, then the whole page blinks
+       white and reloads. Fading the current page out as soon as a
+       navigation starts keeps something moving on screen the whole time,
+       which is what actually makes it feel instant — see base.html's
+       navigation script for what triggers is-navigating. */
+    transition: opacity 0.12s ease;
+}
+html.is-navigating body { opacity: 0.4; }
+
+/* Thin top-of-screen progress bar, in the same spirit as native apps' and
+   big sites' navigation indicators — gives immediate visual feedback the
+   instant a link/button is tapped, before the new page has even started
+   rendering. */
+#nav-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: var(--accent);
+    z-index: 9999;
+    opacity: 0;
+    transition: width 0.4s ease, opacity 0.2s ease;
+}
+#nav-progress.active {
+    width: 80%;
+    opacity: 1;
+    transition: width 8s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 0.2s ease;
 }
 
 h1, h2, h3, h4 {
@@ -67,7 +96,11 @@ a:hover { text-decoration: underline; }
     font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.6px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, color 0.15s ease;
 }
+.main-nav a:active { transform: scale(0.95); }
 .main-nav a:hover { color: var(--accent); text-decoration: none; }
 .main-nav .cta {
     background: var(--accent);
@@ -148,7 +181,11 @@ a:hover { text-decoration: underline; }
     color: var(--text-muted-on-dark);
     text-align: center;
     min-width: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, color 0.15s ease;
 }
+.bottom-nav a:active { transform: scale(0.92); }
 .bottom-nav a:hover { color: var(--text-muted-on-dark); text-decoration: none; }
 .bottom-nav a span {
     font-size: 0.64rem;
@@ -214,7 +251,11 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
     font-size: 0.82rem;
     border: 2px solid transparent;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
+.btn:active { transform: scale(0.96); opacity: 0.9; }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover { background: var(--accent-dark); text-decoration: none; color: #fff; }
 .btn-ghost { background: transparent; border-color: var(--dark); color: var(--dark); }
@@ -305,6 +346,62 @@ main.container { padding-top: 40px; padding-bottom: 60px; min-height: 70vh; }
 @media (min-width: 700px) {
     .carousel-row > * { width: 320px; }
 }
+
+/* Week picker on the plan page — a horizontally swipeable row of tabs so a
+   long plan (e.g. 16 weeks) never needs scrolling through every week to
+   reach the one you want. Tapping a tab jumps straight to that week. */
+.week-tabs-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--light);
+    margin: 0 -4px 28px;
+    padding: 10px 4px 0;
+    border-bottom: 1px solid var(--border);
+}
+.week-tabs-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 4px 10px;
+}
+.week-tabs-row::-webkit-scrollbar { display: none; }
+.week-tab {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 52px;
+    height: 48px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: var(--font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.week-tab:active { transform: scale(0.94); }
+.week-tab-num { font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+.week-tab-label { font-size: 0.6rem; letter-spacing: 0.5px; text-transform: uppercase; }
+.week-tab.active {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: var(--text-on-dark);
+}
+
+/* When the week picker is present, each week panel still exists in the DOM
+   (so direct #week-N links and in-page search keep working) but only the
+   active one is emphasised — the rest stay reachable by scrolling/tabs
+   without visually competing for attention. */
+.week-tabs-wrap ~ .week-block { scroll-margin-top: 80px; }
 
 .tag {
     display: inline-flex;
@@ -597,7 +694,11 @@ h3 .discipline-icon {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
+.day-card:active { transform: scale(0.98); background: var(--surface); }
 .day-card:hover { border-color: var(--accent); text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
 .day-card.done { background: var(--surface); }
 .day-card-icon {

@@ -25,6 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="INCENDO">
 </head>
 <body class="{% if g.user %}has-bottom-nav {% endif %}{% block body_class %}{% endblock %}">
+    <div id="nav-progress" aria-hidden="true"></div>
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" href="{{ url_for('main.index') }}">
@@ -114,6 +115,77 @@
             document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
             document.addEventListener('copy', function (e) { e.preventDefault(); });
         }
+    </script>
+
+    <script>
+        // Makes normal full-page navigation (every link/form here is a plain
+        // server round-trip, not a single-page app) feel instant instead of
+        // like "a website loading": a thin top progress bar starts the
+        // moment a link or form is activated, the page fades out instead of
+        // going blank-white, and the next page's HTML starts downloading on
+        // touchstart/mousedown — before the click/tap even finishes — so by
+        // the time the browser navigates, much of the round-trip is already
+        // in flight. None of this changes what's being navigated to; it
+        // only overlaps and masks the network latency that was always there.
+        (function () {
+            var progress = document.getElementById('nav-progress');
+            var navigating = false;
+
+            function startProgress() {
+                if (navigating) return;
+                navigating = true;
+                progress.classList.add('active');
+                document.documentElement.classList.add('is-navigating');
+            }
+
+            // Prefetch: as soon as a finger/mouse touches a same-site link,
+            // ask the browser to start fetching it. By the time a tap
+            // actually registers (~100ms later on touch), the response may
+            // already be on its way back.
+            var prefetched = {};
+            function prefetch(url) {
+                if (!url || prefetched[url]) return;
+                prefetched[url] = true;
+                var link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = url;
+                document.head.appendChild(link);
+            }
+
+            function isSameSiteNavigableLink(a) {
+                if (!a || !a.href) return false;
+                if (a.target && a.target !== '' && a.target !== '_self') return false;
+                if (a.hasAttribute('download')) return false;
+                if (a.origin !== window.location.origin) return false;
+                if (a.href.indexOf('#') !== -1 && a.pathname === window.location.pathname) return false;
+                return true;
+            }
+
+            document.addEventListener('touchstart', function (e) {
+                var a = e.target.closest('a');
+                if (isSameSiteNavigableLink(a)) prefetch(a.href);
+            }, { passive: true });
+            document.addEventListener('mousedown', function (e) {
+                var a = e.target.closest('a');
+                if (isSameSiteNavigableLink(a)) prefetch(a.href);
+            });
+
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest('a');
+                if (isSameSiteNavigableLink(a)) startProgress();
+            });
+            document.addEventListener('submit', function (e) {
+                if (!e.defaultPrevented) startProgress();
+            });
+
+            // Back/forward (bfcache) restores are already instant — don't
+            // leave a stale progress bar or fade-out showing when that happens.
+            window.addEventListener('pageshow', function (e) {
+                navigating = false;
+                progress.classList.remove('active');
+                document.documentElement.classList.remove('is-navigating');
+            });
+        })();
     </script>
 </body>
 </html>
